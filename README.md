@@ -22,19 +22,18 @@ These features are not implemented yet. This document describes the intended pro
 
 ## Current Development Phase
 
-**Phase 0: Project Investigation**
+**Phase 1: Playable Foundation**
 
-The repository has been inspected and contains documentation placeholders plus an empty Godot project shell. No playable scenes or GDScript gameplay scripts are currently present.
+The project has a main arena, player, projectile, enemy, health, HUD, and wave loop. It is awaiting manual gameplay verification.
 
 ## Current Project Status
 
 - Godot project file exists.
 - Project icon and default import metadata exist.
 - Documentation files exist but were empty at the start of this investigation.
-- Kenney Top-Down Shooter assets are present under `assets/kenney_top-down-shooter`.
-- No player, enemy, arena, projectile, wave, weapon, UI, or game state scenes exist.
-- No GDScript gameplay implementation exists.
-- Git worktree was clean before this investigation.
+- Source Kenney asset directories referenced during the first implementation are not present in the current worktree.
+- The foundation scenes use lightweight generated polygon art so the project loads without missing external resources.
+- Git worktree contains uncommitted foundation and documentation changes.
 
 ## Completed Features
 
@@ -52,18 +51,17 @@ The repository has been inspected and contains documentation placeholders plus a
 ## Features Currently Being Implemented
 
 - Finalizing the Playable Foundation implementation.
-- Runtime verification is pending because no Godot executable is available on PATH.
+- Manual gameplay verification is still pending.
 
 ## Features Not Yet Implemented
 
-All gameplay phases, including player movement, shooting, enemies, waves, combat feedback, elemental terrain, weapon crafting, progression, menus, persistence, and polish, remain to be implemented.
+Combat feedback, elemental terrain, weapon crafting, progression, menus, persistence, and polish remain to be implemented.
 
 ## Known Bugs and Limitations
 
-- Godot is not available on the current PATH, so automated editor/runtime verification cannot run until a suitable executable is configured.
-- A Godot 4.4.1 executable is not available on PATH for runtime verification.
-- The Playable Foundation uses Kenney character and weapon sprites; biology-specific art remains future content.
 - Godot 4.8 is the official development version.
+- Gameplay interactions have not been manually tested.
+- The foundation uses generated polygon art because Kenney source textures are not currently present.
 - Default `icon.svg` is not game-specific art.
 - There are currently no test scenes or automated tests.
 
@@ -161,9 +159,9 @@ Exact source files currently copied:
 
 ## Testing Instructions
 
-At this stage, no gameplay is runnable. Once implementation begins, testing will use the Godot editor and the smallest relevant scene first.
+The project is runnable as a foundation scene. Test it in the Godot editor.
 
-Minimum future foundation test:
+Minimum foundation test:
 
 1. Run the main game scene.
 2. Move with WASD and arrow keys.
@@ -184,30 +182,20 @@ Or open `project.godot` directly in the Godot editor.
 
 ## Next Development Milestone
 
-**Playable Foundation**
+**Playable Foundation verification**
 
-Recommended first implementation slice:
-
-1. Establish a main game scene and camera.
-2. Add a basic player scene with movement and mouse aiming.
-3. Add a basic weapon and projectile scene.
-4. Add one virus/enemy archetype.
-5. Add enemy movement, damage, death, player health, and a basic arena.
-6. Add one simple wave or repeated spawn loop.
-
-Do not begin major implementation until the user approves this milestone.
+Complete manual verification of the existing foundation before beginning Phase 2.
 
 ## Exact Next Tasks
 
-1. Open the project with Godot 4.4.1.
-2. Run the main scene and address any parser/import errors.
-3. Verify movement, aim, shooting, damage, enemy death, waves, and restart.
-4. Fix the first runtime issues found.
-5. Only then begin combat-system work.
+1. Run the main scene in Godot 4.8.
+2. Verify movement, aim, shooting, damage, enemy death, waves, and restart.
+3. Fix only confirmed interaction issues found during manual testing.
+4. Re-run import and runtime startup checks.
+5. Only then begin Phase 2 combat systems.
 
 ## Important Technical Decisions
 
-- Godot 4.4.1-compatible GDScript is the target.
 - Godot 4.8-compatible GDScript is the target.
 - Use reusable scenes and modular scripts instead of a monolithic game script.
 - Prefer Resources for configurable data once the foundation data model is stable.
@@ -217,17 +205,20 @@ Do not begin major implementation until the user approves this milestone.
 
 ## Current Blockers
 
-- Godot 4.4.1 executable is not available on PATH in this environment.
-- Runtime verification cannot be completed until the executable is installed or located.
+- Manual gameplay verification is not complete.
+- Source Kenney textures are not currently present.
 
 ## CONTINUATION GUIDE FOR THE NEXT AI SESSION
 
 - **Current development phase:** Phase 1 - Playable Foundation
-- **Last completed milestone:** Initial player, projectile, enemy, wave, and HUD implementation
-- **Current working state:** Playable foundation source and scenes exist; Godot runtime verification is pending
+- **Last completed milestone:** Initial player, projectile, enemy, wave, HUD, wall, and resource-import verification
+- **Current working state:** Playable foundation source and scenes exist; headless startup/import is verified, but manual gameplay is pending
 - **Files recently modified:** `project.godot`, `README.md`, `docs/DEVELOPMENT_LOG.md`, `docs/ARCHITECTURE.md`, and the foundation scenes/scripts
-- **Known errors:** No runtime errors are known; the source and assets need verification in Godot
-- **Features that have been verified:** File/asset paths and diff formatting
-- **Features that have not been verified:** Movement, aiming, shooting, damage, enemy death, waves, UI, and restart
-- **Immediate next task:** Run `res://scenes/main/main.tscn` in Godot 4.4.1 and repair any startup/runtime errors
+- **Known errors:** Source Kenney textures are absent; gameplay interactions remain unverified
+- **Features that have been verified:** Godot 4.8 resource import, scene startup, file/resource references, and project parse/load
+- **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
+- **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
+- **Features that have not been verified:** Movement, aiming, shooting, damage, enemy death, waves, UI, wall behavior, and restart
+- **Immediate next task:** Complete manual Godot 4.8 gameplay testing of the existing foundation
+- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, test movement/aim/fire/enemy/wave/restart, and verify repository-local Kenney textures
 - **Instructions for continuing:** Do not repeat Phase 0 or rebuild the foundation. Run and test the existing foundation first, then fix only verified issues before adding ricochet or other Phase 2 systems.

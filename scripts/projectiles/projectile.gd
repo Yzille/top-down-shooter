@@ -1,4 +1,4 @@
-extends Area2D
+extends CharacterBody2D
 
 @export var speed: float = 600.0
 @export var damage: int = 25
@@ -9,16 +9,16 @@ var source: Node
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
 	var timer := get_tree().create_timer(lifetime)
 	timer.timeout.connect(queue_free)
 
 
 func _physics_process(delta: float) -> void:
-	position += direction * speed * delta
+	var collision := move_and_collide(direction * speed * delta)
+	if collision == null:
+		return
 
-
-func _on_body_entered(body: Node) -> void:
+	var body := collision.get_collider()
 	if body == source:
 		return
 

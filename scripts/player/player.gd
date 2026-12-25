@@ -41,7 +41,7 @@ func _shoot() -> void:
 		return
 
 	fire_cooldown = 0.12
-	var projectile: Area2D = projectile_scene.instantiate()
+	var projectile: CharacterBody2D = projectile_scene.instantiate()
 	projectile.global_position = global_position + Vector2.RIGHT.rotated(rotation) * 32.0
 	projectile.rotation = rotation
 	projectile.set("direction", Vector2.RIGHT.rotated(rotation))

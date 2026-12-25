@@ -27,6 +27,8 @@ Damage should be communicated through a reusable interface or small domain event
 
 The arena scene will own boundaries, spawn points, and level geometry. A wave director will manage spawn timing and progression without owning enemy AI details.
 
+The Phase 1 arena uses four StaticBody2D wall boundaries on collision layer 8. The player detects enemy and wall collisions through mask 14; the enemy detects player and wall collisions through mask 13. Projectiles use CharacterBody2D swept collision against enemy and wall layers.
+
 ### Terrain Reactions
 
 Elemental terrain will use modular effect components and tagged terrain areas. Fire, electricity, acid, and cryogenic behaviors should remain independent and configurable rather than being hardcoded in a central combat script.

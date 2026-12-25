@@ -10,6 +10,7 @@ signal died
 var player: Node2D
 var health: int
 var contact_timer: float = 0.0
+var is_dead: bool = false
 
 
 func _ready() -> void:
@@ -42,12 +43,17 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: int) -> void:
+	if is_dead:
+		return
+
 	health = max(health - amount, 0)
+	if health == 0:
+		is_dead = true
+		died.emit()
+		queue_free()
+		return
+
 	modulate = Color(1.5, 0.7, 0.7)
 	await get_tree().create_timer(0.08).timeout
 	if is_instance_valid(self):
 		modulate = Color.WHITE
-
-	if health == 0:
-		died.emit()
-		queue_free()
