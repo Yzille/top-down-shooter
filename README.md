@@ -77,7 +77,13 @@ All gameplay phases, including player movement, shooting, enemies, waves, combat
 |-- icon.svg
 |-- project.godot
 |-- assets/
-|   `-- kenney_top-down-shooter/
+|   |-- KENNEY_LICENSE.txt
+|   |-- characters/
+|   |   `-- survivor1_gun.png
+|   |-- enemies/
+|   |   `-- zoimbie1_gun.png
+|   `-- projectiles/
+|       `-- weapon_gun.png
 |-- scenes/
 |   |-- main/
 |   |-- player/
@@ -99,21 +105,58 @@ All gameplay phases, including player movement, shooting, enemies, waves, combat
 
 Required for the foundation milestone:
 
-- Kenney Top-Down Shooter sprite assets
-- An appropriate player sprite
-- A first enemy sprite
-- Bullet/projectile sprite
-- Arena floor/wall textures or safely generated fallback primitives
-- UI font and basic UI art
+- `res://assets/characters/survivor1_gun.png` - player character
+- `res://assets/enemies/zoimbie1_gun.png` - enemy character
+- `res://assets/projectiles/weapon_gun.png` - projectile visual
+- `res://assets/KENNEY_LICENSE.txt` - Kenney asset attribution
 
-No assets are currently available in `res://`.
+All three sprites are copied from the original Kenney Top-Down Shooter pack and are now repository-local.
+
+## Asset Organization
+
+```text
+assets/
+|-- characters/
+|   `-- survivor1_gun.png
+|-- enemies/
+|   `-- zoimbie1_gun.png
+|-- projectiles/
+|   `-- weapon_gun.png
+`-- KENNEY_LICENSE.txt
+```
+
+Assets intentionally excluded:
+
+- Every Kenney sprite not referenced by an existing scene
+- All remaining character, tile, and weapon variants
+- Spritesheets and XML/SVG/SWF source files
+- Thumbnails and DB files
+
+The original asset pack must remain outside the repository. It is not used at runtime.
+
+## Adding the Original Kenney Pack
+
+Obtain the Kenney Top-Down Shooter pack from Kenney separately. Do not copy the complete pack into this repository.
+
+1. Keep the original pack outside the repository, for example `C:\Users\<name>\Documents\kenney_top-down-shooter`.
+2. Copy only a required asset to the matching folder under `res://assets/`.
+3. Preserve the original filename.
+4. Update the scene resource reference with a repository-relative `res://assets/...` path.
+5. Record the asset in this section and add it to the development log.
+
+Exact source files currently copied:
+
+- `PNG/Survivor 1/survivor1_gun.png`
+- `PNG/Zombie 1/zoimbie1_gun.png`
+- `PNG/weapon_gun.png`
+- `License.txt`
 
 ## Required Godot Editor Setup
 
 1. Install or locate Godot 4.8.
 2. Open `project.godot` from the repository root.
 3. Confirm the project feature/version setting matches the installed Godot version.
-4. Import the Kenney Top-Down Shooter asset pack (already present) when it is added to the project.
+4. Import the repository-local assets automatically through Godot.
 5. Add input actions for movement, aim, and shoot if the first implementation milestone requires them.
 
 ## Testing Instructions

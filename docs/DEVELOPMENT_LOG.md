@@ -111,6 +111,54 @@
 - Run the project in Godot 4.4.1.
 - Verify movement, aim, shooting, damage, enemy death, waves, and restart.
 - Fix any scene, parser, or runtime errors found in Godot.
+## 2026-12-26 - Phase 1: Kenney Asset Organization
+
+### Features Implemented
+
+- Created repository-local asset folders for characters, enemies, and projectiles.
+- Copied only three runtime assets required by the foundation scenes.
+- Copied the Kenney license/attribution text.
+- Updated player, enemy, and projectile scenes to use `res://assets/...` resources.
+- Removed the remaining dependency on the external Kenney pack.
+
+### Asset Files Added
+
+- `assets/characters/survivor1_gun.png`
+- `assets/enemies/zoimbie1_gun.png`
+- `assets/projectiles/weapon_gun.png`
+- `assets/KENNEY_LICENSE.txt`
+
+### Files Modified
+
+- `scenes/player/player.tscn`
+- `scenes/enemies/enemy.tscn`
+- `scenes/projectiles/projectile.tscn`
+- `README.md`
+
+### Assets Intentionally Excluded
+
+- The complete Kenney pack
+- Unused character variants
+- Tiles and environments
+- Other weapons and projectiles
+- Spritesheets, vector sources, thumbnails, and database files
+
+### Tests Performed
+
+- Godot 4.4.1 headless resource import.
+- Godot 4.4.1 main-scene startup for 120 iterations.
+- Static scan for resource references and missing `res://assets` files.
+
+### Test Results
+
+- Resource import passed without missing-resource or script parse errors.
+- Main scene started headlessly without runtime errors.
+- All runtime asset references resolve inside the repository.
+
+### Remaining Tasks
+
+- Perform manual gameplay verification.
+- Add assets only when future scenes or mechanics reference them.
 
 ## 2026-12-26 - Godot 4.8 Compatibility Update
 
