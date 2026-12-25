@@ -3,6 +3,7 @@
 ## Current State
 
 The repository now contains a first Playable Foundation slice. The main scene owns wave progression and HUD updates. The player, enemy, and projectile scenes are separate reusable scenes.
+The project officially targets Godot 4.8.
 
 ## Planned Top-Level Systems
 

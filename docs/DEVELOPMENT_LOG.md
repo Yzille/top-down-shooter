@@ -111,3 +111,41 @@
 - Run the project in Godot 4.4.1.
 - Verify movement, aim, shooting, damage, enemy death, waves, and restart.
 - Fix any scene, parser, or runtime errors found in Godot.
+
+## 2026-12-26 - Godot 4.8 Compatibility Update
+
+### Features Implemented
+
+- Established Godot 4.8 as the official project feature version.
+- Updated permanent development instructions to specify Godot 4.8.
+- Updated project documentation for the 4.8 development environment.
+- Tightened the projectile instance type to match the `CharacterBody2D` scene.
+
+### Files Modified
+
+- `project.godot`
+- `scripts/player/player.gd`
+- `README.md`
+- `AGENTS.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Compatibility Findings
+
+- The existing GDScript APIs used by the foundation are accepted by Godot 4.8.
+- `move_and_collide()`, `move_and_slide()`, `get_slide_collision()`, `Input.get_vector()`, signals, resources, and timers remain valid.
+- The previous projectile variable was declared as `Area2D` even though the scene is `CharacterBody2D`; this was corrected to avoid a type mismatch.
+- No deprecated settings or APIs were identified in the project configuration or scripts.
+
+### Tests Performed
+
+- Godot 4.8 headless resource import.
+- Godot 4.8 main-scene startup for 120 iterations.
+- GDScript and scene loading through the Godot 4.8 engine.
+- Static review of input mappings, collision layers, rendering, and resource references.
+
+### Test Results
+
+- Godot 4.8 project import: passed.
+- Main scene startup: passed for 120 iterations.
+- Project and scene resource references: passed.
+- Manual gameplay behavior: not yet performed.

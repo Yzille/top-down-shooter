@@ -4,7 +4,7 @@
 
 CELLULAR: LAST DEFENSE is a planned 2D top-down roguelite shooter set inside a living human body. The player controls an artificially engineered white blood cell and fights viruses, bacteria, parasites, and mutating organisms across biological arenas.
 
-The project uses Godot 4 and GDScript.
+The project uses Godot 4.8 and GDScript.
 
 ## Core Mechanics
 
@@ -63,6 +63,7 @@ All gameplay phases, including player movement, shooting, enemies, waves, combat
 - Godot is not available on the current PATH, so automated editor/runtime verification cannot run until a suitable executable is configured.
 - A Godot 4.4.1 executable is not available on PATH for runtime verification.
 - The Playable Foundation uses Kenney character and weapon sprites; biology-specific art remains future content.
+- Godot 4.8 is the official development version.
 - Default `icon.svg` is not game-specific art.
 - There are currently no test scenes or automated tests.
 
@@ -109,7 +110,7 @@ No assets are currently available in `res://`.
 
 ## Required Godot Editor Setup
 
-1. Install or locate Godot 4.4.1.
+1. Install or locate Godot 4.8.
 2. Open `project.godot` from the repository root.
 3. Confirm the project feature/version setting matches the installed Godot version.
 4. Import the Kenney Top-Down Shooter asset pack (already present) when it is added to the project.
@@ -130,7 +131,7 @@ Minimum future foundation test:
 
 ## How to Run the Project
 
-Currently, the project has no main gameplay scene. Once Godot 4.4.1 is available:
+Run the project with Godot 4.8:
 
 ```text
 godot --path <repository-root> --editor
@@ -164,6 +165,7 @@ Do not begin major implementation until the user approves this milestone.
 ## Important Technical Decisions
 
 - Godot 4.4.1-compatible GDScript is the target.
+- Godot 4.8-compatible GDScript is the target.
 - Use reusable scenes and modular scripts instead of a monolithic game script.
 - Prefer Resources for configurable data once the foundation data model is stable.
 - Use signals for communication between independent systems.

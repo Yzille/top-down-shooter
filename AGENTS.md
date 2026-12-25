@@ -2,7 +2,7 @@
 
 ## Project Purpose
 
-Build a complete 2D top-down roguelite shooter in Godot 4.4.1 using GDScript. Prioritize a stable, incremental playable foundation over speculative systems.
+Build a complete 2D top-down roguelite shooter in Godot 4.8 using GDScript. Prioritize a stable, incremental playable foundation over speculative systems.
 
 ## Architecture
 
