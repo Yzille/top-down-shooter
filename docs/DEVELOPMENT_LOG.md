@@ -196,6 +196,25 @@
 - Main scene started headlessly without runtime errors.
 - All runtime asset references resolve inside the repository.
 
+## 2026-12-26 - Movement Input Verification Follow-up
+
+### Findings
+
+- User testing reported that player movement did not pass.
+- Inspection found the left-arrow action mapped to physical keycode `4194311` (Insert) instead of Godot's `KEY_LEFT` (`4194319`).
+- WASD actions had logical key bindings. Converted movement actions to physical key bindings so WASD positions remain consistent across keyboard layouts.
+
+### Changes
+
+- Updated all movement actions to physical-key events while retaining WASD and arrow controls.
+- Corrected the left-arrow physical keycode.
+
+### Verification
+
+- Godot 4.8 input-map inspection confirmed the action resources load.
+- Synthetic W and Up inputs moved the player in the expected upward direction before the correction.
+- Manual keyboard verification after this correction is still required.
+
 ### Remaining Tasks
 
 - Perform manual gameplay verification.
