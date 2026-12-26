@@ -257,3 +257,48 @@
 - Main scene startup: passed for 120 iterations.
 - Project and scene resource references: passed.
 - Manual gameplay behavior: not yet performed.
+
+## 2026-12-26 - Phase 2 Task 1: Ricochet Projectiles and Friendly Fire
+
+### Features Implemented
+
+- Added an exported maximum ricochet count, initialized per projectile.
+- Reflected projectiles using the wall collision normal while retaining configured speed.
+- Made the projectile disappear on the next wall collision when no ricochets remain.
+- Added the `arena_walls` group to all four arena boundaries.
+- Expanded the projectile mask to include player, enemy, and wall layers.
+- Prevented damage to the original shooter before the first ricochet; removed the shooter collision exception after a successful bounce.
+- Added per-projectile hit-target tracking; projectiles are consumed on their first non-wall contact.
+- Added a focused Godot test scene with selectable physics cases.
+
+### Files Modified
+
+- `scripts/projectiles/projectile.gd`
+- `scenes/projectiles/projectile.tscn`
+- `scenes/main/main.tscn`
+- `tests/projectile_combat_test.gd`
+- `tests/projectile_combat_test.tscn`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Automated Tests Performed
+
+Each case was launched separately with Godot 4.8:
+
+- `ricochet`: reflection, remaining-count decrement, and speed preservation.
+- `exhaustion`: projectile removed on the next wall after its count reached zero.
+- `enemy_damage`: enemy health reduced once and projectile consumed.
+- `owner_immunity`: original shooter not damaged before a ricochet.
+- `owner_reflection`: reflected projectile damaged its original shooter.
+
+### Automated Test Results
+
+- All five focused physics cases passed.
+- Manual gameplay verification of Task 1 has not been performed.
+- Full Phase 2 is not complete.
+
+### Remaining Tasks
+
+- Manually verify ricochet and friendly-fire behavior in the Godot 4.8 main scene.
+- Proceed to the next Phase 2 task only after review/manual testing.

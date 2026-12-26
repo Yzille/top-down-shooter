@@ -8,8 +8,9 @@ radius = 5.0
 
 [node name="Projectile" type="CharacterBody2D"]
 collision_layer = 4
-collision_mask = 10
+collision_mask = 11
 script = ExtResource("1")
+maximum_ricochets = 2
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")

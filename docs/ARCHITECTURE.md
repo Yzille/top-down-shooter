@@ -2,8 +2,7 @@
 
 ## Current State
 
-The repository now contains a first Playable Foundation slice. The main scene owns wave progression and HUD updates. The player, enemy, and projectile scenes are separate reusable scenes.
-The project officially targets Godot 4.8.
+The Phase 1 foundation has been manually verified (11 checks, user-reported). Phase 2 Task 1 implements ricochet projectiles and friendly fire, with focused automated physics tests; manual verification of the new combat behavior remains. The main scene owns wave progression and HUD updates. The player, enemy, and projectile scenes are separate reusable scenes. The project officially targets Godot 4.8.
 
 ## Planned Top-Level Systems
 
@@ -17,7 +16,9 @@ Enemy scenes will share a reusable damage and health interface while preserving 
 
 ### Weapons and Projectiles
 
-A base weapon resource/component will define firing behavior. Projectile resources and scenes will define speed, damage, lifetime, and bounce limits. Modification modules will be added after the base combat loop is stable.
+A base weapon resource/component will define firing behavior. The Phase 1 projectile scene exports speed, damage, lifetime, and maximum ricochets. Each projectile tracks remaining ricochets, direction, shooter, and already-hit target instance IDs. Projectiles use `CharacterBody2D.move_and_collide()` for swept collision. They reflect from arena wall group members using the collision normal, retain their speed, and are removed on a wall collision after their ricochets are exhausted. Non-wall contacts apply damage once and consume the projectile.
+
+The projectile ignores its original shooter before the first successful ricochet. The shooter collision exception is removed on that bounce, allowing a later return hit. This keeps shooter immunity scoped to the unreflected shot.
 
 ### Damage System
 
@@ -27,7 +28,16 @@ Damage should be communicated through a reusable interface or small domain event
 
 The arena scene will own boundaries, spawn points, and level geometry. A wave director will manage spawn timing and progression without owning enemy AI details.
 
-The Phase 1 arena uses four StaticBody2D wall boundaries on collision layer 8. The player detects enemy and wall collisions through mask 14; the enemy detects player and wall collisions through mask 13. Projectiles use CharacterBody2D swept collision against enemy and wall layers.
+The arena uses four StaticBody2D wall boundaries in the `arena_walls` group and collision layer 8.
+
+| Object | Collision layer | Collision mask |
+| --- | ---: | ---: |
+| Player | 1 | 14 (enemy, projectile, wall) |
+| Enemy | 2 | 13 (player, projectile, wall) |
+| Projectile | 4 | 11 (player, enemy, wall) |
+| Arena wall | 8 | Existing static-body configuration |
+
+Projectiles identify ricochet surfaces by the wall group and use collision masks to query all intended target layers.
 
 ### Terrain Reactions
 

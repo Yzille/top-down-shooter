@@ -22,17 +22,17 @@ These features are not implemented yet. This document describes the intended pro
 
 ## Current Development Phase
 
-**Phase 1: Playable Foundation**
+**Phase 2: Combat Systems**
 
-The project has a main arena, player, projectile, enemy, health, HUD, and wave loop. It is awaiting manual gameplay verification.
+Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and automated physics tests pass; manual testing of the new combat behavior remains.
 
 ## Current Project Status
 
 - Godot project file exists.
 - Project icon and default import metadata exist.
-- Documentation files exist but were empty at the start of this investigation.
-- Source Kenney asset directories referenced during the first implementation are not present in the current worktree.
-- The foundation scenes use lightweight generated polygon art so the project loads without missing external resources.
+- Documentation is maintained in `README.md`, `AGENTS.md`, and `docs/`.
+- The complete Kenney pack remains outside the repository; only required sprites and its license are included.
+- Player, enemy, and projectile scenes use the repository-local Kenney sprites.
 - Git worktree contains uncommitted foundation and documentation changes.
 
 ## Completed Features
@@ -47,23 +47,25 @@ The project has a main arena, player, projectile, enemy, health, HUD, and wave l
 - Projectile and enemy damage
 - Player health and restart flow
 - Basic enemy wave progression
+- Phase 1: 11 manual gameplay checks passed (user-reported)
+- Phase 2 Task 1 implementation: configurable projectile ricochets and friendly fire
+- Focused automated tests for wall bounce, bounce exhaustion, enemy damage, owner immunity, and reflected self-damage
 
 ## Features Currently Being Implemented
 
-- Finalizing the Playable Foundation implementation.
-- Manual gameplay verification is still pending.
+- Phase 2 Task 1 code and automated tests are complete.
+- Manual gameplay testing of ricochet and friendly fire is pending.
 
 ## Features Not Yet Implemented
 
-Combat feedback, elemental terrain, weapon crafting, progression, menus, persistence, and polish remain to be implemented.
+Remaining Phase 2 work includes knockback, hit-stop, screen shake, combat feedback, and any further combat-system tasks. Elemental terrain, weapon crafting, progression, menus, persistence, and polish remain unimplemented.
 
 ## Known Bugs and Limitations
 
 - Godot 4.8 is the official development version.
-- Gameplay interactions have not been manually tested.
-- The foundation uses generated polygon art because Kenney source textures are not currently present.
+- Phase 2 ricochet and friendly-fire behavior has not yet been manually tested.
 - Default `icon.svg` is not game-specific art.
-- There are currently no test scenes or automated tests.
+- Automated projectile tests are in `tests/projectile_combat_test.tscn`.
 
 ## Current Project Structure
 
@@ -92,6 +94,9 @@ Combat feedback, elemental terrain, weapon crafting, progression, menus, persist
 |   |-- player/
 |   |-- enemies/
 |   `-- projectiles/
+|-- tests/
+|   |-- projectile_combat_test.gd
+|   `-- projectile_combat_test.tscn
 |-- docs/
 |   |-- ARCHITECTURE.md
 |   |-- DEVELOPMENT_LOG.md
@@ -159,7 +164,17 @@ Exact source files currently copied:
 
 ## Testing Instructions
 
-The project is runnable as a foundation scene. Test it in the Godot editor.
+Run each focused projectile case with Godot 4.8 from the project root:
+
+```text
+godot --headless --path . tests/projectile_combat_test.tscn -- --case=ricochet
+godot --headless --path . tests/projectile_combat_test.tscn -- --case=exhaustion
+godot --headless --path . tests/projectile_combat_test.tscn -- --case=enemy_damage
+godot --headless --path . tests/projectile_combat_test.tscn -- --case=owner_immunity
+godot --headless --path . tests/projectile_combat_test.tscn -- --case=owner_reflection
+```
+
+For manual play, run the main scene and test the Phase 1 controls plus new ricochet/friendly-fire behavior.
 
 Minimum foundation test:
 
@@ -182,17 +197,17 @@ Or open `project.godot` directly in the Godot editor.
 
 ## Next Development Milestone
 
-**Playable Foundation verification**
+**Phase 2: Combat Systems**
 
-Complete manual verification of the existing foundation before beginning Phase 2.
+Task 1 is implemented. Continue with manual verification before starting the next combat task.
 
 ## Exact Next Tasks
 
 1. Run the main scene in Godot 4.8.
-2. Verify movement, aim, shooting, damage, enemy death, waves, and restart.
-3. Fix only confirmed interaction issues found during manual testing.
-4. Re-run import and runtime startup checks.
-5. Only then begin Phase 2 combat systems.
+2. Fire at arena walls and verify configured bounces, direction, and exhaustion.
+3. Verify an unreflected projectile does not hurt its shooter.
+4. Verify an enemy can be hit and a reflected projectile can hit the original shooter.
+5. Record manual results before beginning the next Phase 2 task.
 
 ## Important Technical Decisions
 
@@ -205,20 +220,20 @@ Complete manual verification of the existing foundation before beginning Phase 2
 
 ## Current Blockers
 
-- Manual gameplay verification is not complete.
-- Source Kenney textures are not currently present.
+- Manual verification of Phase 2 Task 1 is pending.
+- The complete Kenney pack is intentionally excluded; only referenced assets are included locally.
 
 ## CONTINUATION GUIDE FOR THE NEXT AI SESSION
 
-- **Current development phase:** Phase 1 - Playable Foundation
-- **Last completed milestone:** Initial player, projectile, enemy, wave, HUD, wall, and resource-import verification
-- **Current working state:** Playable foundation source and scenes exist; headless startup/import is verified, but manual gameplay is pending
-- **Files recently modified:** `project.godot`, `README.md`, `docs/DEVELOPMENT_LOG.md`, `docs/ARCHITECTURE.md`, and the foundation scenes/scripts
-- **Known errors:** Source Kenney textures are absent; gameplay interactions remain unverified
-- **Features that have been verified:** Godot 4.8 resource import, scene startup, file/resource references, and project parse/load
+- **Current development phase:** Phase 2 - Combat Systems (Task 1 implemented; phase remains in progress)
+- **Last completed milestone:** Phase 1 manually verified (11 checks); Task 1 automated implementation checks passed
+- **Current working state:** Configurable wall ricochets and friendly fire are implemented; manual verification of these new behaviors is pending
+- **Files recently modified:** `scripts/projectiles/projectile.gd`, `scenes/projectiles/projectile.tscn`, `scenes/main/main.tscn`, `tests/projectile_combat_test.gd`, `tests/projectile_combat_test.tscn`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
+- **Known errors:** No known import, parser, or headless startup errors; manual Task 1 behavior is unverified
+- **Features that have been verified:** Phase 1: 11 user-reported manual checks; Task 1: focused headless physics tests for ricochet, exhaustion, enemy damage, owner immunity, and post-bounce self-damage
 - **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
 - **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
-- **Features that have not been verified:** Movement, aiming, shooting, damage, enemy death, waves, UI, wall behavior, and restart
-- **Immediate next task:** Complete manual Godot 4.8 gameplay testing of the existing foundation
-- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, test movement/aim/fire/enemy/wave/restart, and verify repository-local Kenney textures
-- **Instructions for continuing:** Do not repeat Phase 0 or rebuild the foundation. Run and test the existing foundation first, then fix only verified issues before adding ricochet or other Phase 2 systems.
+- **Features that have not been verified:** Manual ricochet count, bounce direction, player/enemy friendly fire, and shooter immunity after ricochet
+- **Immediate next task:** Manually test Task 1 in Godot 4.8
+- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, and test ricochets, exhausted bounces, enemy hits, shooter immunity, and reflected self-damage
+- **Instructions for continuing:** Do not redo Phase 1 or mark Phase 2 complete. Review the Task 1 implementation and automated tests, complete manual verification, then proceed to the next Phase 2 task.

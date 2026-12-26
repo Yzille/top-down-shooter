@@ -22,28 +22,28 @@ polygon = PackedVector2Array(-640, -360, 640, -360, 640, 360, -640, 360)
 
 [node name="ArenaBoundaries" type="Node2D" parent="Arena" unique_id=836211570]
 
-[node name="Top" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=262711391]
+[node name="Top" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=262711391 groups=["arena_walls"]]
 position = Vector2(0, -360)
 collision_layer = 8
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Arena/ArenaBoundaries/Top" unique_id=185142740]
 shape = SubResource("RectangleShape2D_top")
 
-[node name="Bottom" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=341729105]
+[node name="Bottom" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=341729105 groups=["arena_walls"]]
 position = Vector2(0, 360)
 collision_layer = 8
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Arena/ArenaBoundaries/Bottom" unique_id=604212446]
 shape = SubResource("RectangleShape2D_top")
 
-[node name="Left" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=911637842]
+[node name="Left" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=911637842 groups=["arena_walls"]]
 position = Vector2(-640, 0)
 collision_layer = 8
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Arena/ArenaBoundaries/Left" unique_id=721249289]
 shape = SubResource("RectangleShape2D_side")
 
-[node name="Right" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=950832616]
+[node name="Right" type="StaticBody2D" parent="Arena/ArenaBoundaries" unique_id=950832616 groups=["arena_walls"]]
 position = Vector2(640, 0)
 collision_layer = 8
 
