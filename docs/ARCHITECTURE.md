@@ -2,7 +2,7 @@
 
 ## Current State
 
-The Phase 1 foundation has been manually verified (11 checks, user-reported). Phase 2 Task 1 implements ricochet projectiles and friendly fire, with focused automated physics tests; manual verification of the new combat behavior remains. The main scene owns wave progression and HUD updates. The player, enemy, and projectile scenes are separate reusable scenes. The project officially targets Godot 4.8.
+The Phase 1 foundation has been manually verified (11 checks, user-reported). Phase 2 Task 1 (ricochet and friendly fire) has been manually verified (10 checks, user-reported). Task 2 (combat feedback) is implemented with focused automated checks and awaits manual visual/gameplay testing. The main scene owns wave progression and HUD updates. The player, enemy, projectile, and combat effect scenes are separate reusable scenes. The project officially targets Godot 4.8.
 
 ## Planned Top-Level Systems
 
@@ -19,6 +19,12 @@ Enemy scenes will share a reusable damage and health interface while preserving 
 A base weapon resource/component will define firing behavior. The Phase 1 projectile scene exports speed, damage, lifetime, and maximum ricochets. Each projectile tracks remaining ricochets, direction, shooter, and already-hit target instance IDs. Projectiles use `CharacterBody2D.move_and_collide()` for swept collision. They reflect from arena wall group members using the collision normal, retain their speed, and are removed on a wall collision after their ricochets are exhausted. Non-wall contacts apply damage once and consume the projectile.
 
 The projectile ignores its original shooter before the first successful ricochet. The shooter collision exception is removed on that bounce, allowing a later return hit. This keeps shooter immunity scoped to the unreflected shot.
+
+### Combat Feedback
+
+Enemy and player sprites use restartable tweens for damage flashes. A new accepted hit kills the previous flash tween, applies the flash color, and starts a transition back to the sprite's captured original modulate; this prevents overlapping hit timers from restoring stale colors. Player feedback changes only the Sprite2D and leaves movement, aiming, and firing state untouched.
+
+Projectile contacts instantiate a small procedural `CombatEffect` scene: amber rings for wall impacts, orange rings for enemy impacts, and red feedback for player hits. Enemy death creates a short radial burst before queueing the enemy for removal; its death signal remains synchronous, so wave counts advance immediately. Each effect owns a short duration and queues itself for cleanup.
 
 ### Damage System
 

@@ -302,3 +302,52 @@ Each case was launched separately with Godot 4.8:
 
 - Manually verify ricochet and friendly-fire behavior in the Godot 4.8 main scene.
 - Proceed to the next Phase 2 task only after review/manual testing.
+
+## 2026-12-26 - Phase 2 Task 1 Manual Verification Update
+
+- User reported all 10 manual gameplay checks for ricochet projectiles and friendly fire passed.
+- Task 1 is considered manually verified; Phase 2 remains in progress.
+
+## 2026-12-26 - Phase 2 Task 2: Combat Feedback
+
+### Features Implemented
+
+- Added an enemy hit-flash tween that cancels/restarts on repeated hits and restores the captured original sprite modulation.
+- Added player damage flash and a brief red player-hit effect without changing movement, aiming, or firing state.
+- Added procedural, self-cleaning wall, enemy, and player projectile impact effects.
+- Added a short radial enemy death effect before removal; the existing synchronous death signal continues to update wave counts.
+- Added focused feedback tests for repeated enemy hits, player damage/movement preservation, effect cleanup, and enemy death/wave progression.
+- Extended projectile tests to assert that wall, enemy, and player collisions create the matching effects.
+
+### Files Created
+
+- `scripts/effects/combat_effect.gd`
+- `scenes/effects/combat_effect.tscn`
+- `tests/combat_feedback_test.gd`
+- `tests/combat_feedback_test.tscn`
+
+### Files Modified
+
+- `scripts/enemies/enemy.gd`
+- `scripts/player/player.gd`
+- `scripts/projectiles/projectile.gd`
+- `scenes/player/player.tscn`
+- `tests/projectile_combat_test.gd`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Automated Verification
+
+- Godot 4.8 headless import and GDScript parsing passed.
+- Main scene startup passed.
+- Existing projectile tests passed for ricochet, exhaustion, enemy damage, owner immunity, and reflected owner damage; collision effect assertions were added.
+- Feedback tests passed for repeated enemy hit flash restoration, player hit flash with preserved movement/health behavior, effect cleanup scheduling, and enemy death effect/wave decrement.
+- Manual visual verification of Task 2 has not been performed.
+- Task 1 is manually verified based on the user's report of 10 passing gameplay checks.
+- Phase 2 is not complete.
+
+### Remaining Tasks
+
+- Manually inspect hit-flash timing, player damage feedback, impact types/lifetime, and death feedback in-game.
+- Continue with the next Phase 2 task only after review/testing.

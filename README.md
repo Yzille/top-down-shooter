@@ -24,7 +24,7 @@ These features are not implemented yet. This document describes the intended pro
 
 **Phase 2: Combat Systems**
 
-Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and automated physics tests pass; manual testing of the new combat behavior remains.
+Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and manually verified (10 checks, user-reported). Phase 2 Task 2 (combat feedback) is implemented with automated checks and awaits manual gameplay testing.
 
 ## Current Project Status
 
@@ -48,22 +48,23 @@ Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Tas
 - Player health and restart flow
 - Basic enemy wave progression
 - Phase 1: 11 manual gameplay checks passed (user-reported)
-- Phase 2 Task 1 implementation: configurable projectile ricochets and friendly fire
+- Phase 2 Task 1: configurable projectile ricochets and friendly fire (10 manual checks passed, user-reported)
 - Focused automated tests for wall bounce, bounce exhaustion, enemy damage, owner immunity, and reflected self-damage
+- Phase 2 Task 2: enemy/player hit flashes, collision impact effects, and enemy death burst
 
 ## Features Currently Being Implemented
 
-- Phase 2 Task 1 code and automated tests are complete.
-- Manual gameplay testing of ricochet and friendly fire is pending.
+- Phase 2 Task 2 code and automated tests are complete.
+- Manual gameplay testing of combat feedback is pending.
 
 ## Features Not Yet Implemented
 
-Remaining Phase 2 work includes knockback, hit-stop, screen shake, combat feedback, and any further combat-system tasks. Elemental terrain, weapon crafting, progression, menus, persistence, and polish remain unimplemented.
+Remaining Phase 2 work includes knockback, hit-stop, screen shake, and any other unimplemented combat-system tasks. Elemental terrain, weapon crafting, progression, menus, persistence, and polish remain unimplemented.
 
 ## Known Bugs and Limitations
 
 - Godot 4.8 is the official development version.
-- Phase 2 ricochet and friendly-fire behavior has not yet been manually tested.
+- Phase 2 Task 2 visual feedback has not yet been manually tested.
 - Default `icon.svg` is not game-specific art.
 - Automated projectile tests are in `tests/projectile_combat_test.tscn`.
 
@@ -96,7 +97,11 @@ Remaining Phase 2 work includes knockback, hit-stop, screen shake, combat feedba
 |   `-- projectiles/
 |-- tests/
 |   |-- projectile_combat_test.gd
-|   `-- projectile_combat_test.tscn
+|   |-- projectile_combat_test.tscn
+|   |-- combat_feedback_test.gd
+|   `-- combat_feedback_test.tscn
+|-- scenes/
+|   `-- effects/combat_effect.tscn
 |-- docs/
 |   |-- ARCHITECTURE.md
 |   |-- DEVELOPMENT_LOG.md
@@ -172,9 +177,13 @@ godot --headless --path . tests/projectile_combat_test.tscn -- --case=exhaustion
 godot --headless --path . tests/projectile_combat_test.tscn -- --case=enemy_damage
 godot --headless --path . tests/projectile_combat_test.tscn -- --case=owner_immunity
 godot --headless --path . tests/projectile_combat_test.tscn -- --case=owner_reflection
+godot --headless --path . tests/combat_feedback_test.tscn -- --case=repeated_enemy_hits
+godot --headless --path . tests/combat_feedback_test.tscn -- --case=player_damage
+godot --headless --path . tests/combat_feedback_test.tscn -- --case=impact_cleanup
+godot --headless --path . tests/combat_feedback_test.tscn -- --case=enemy_death
 ```
 
-For manual play, run the main scene and test the Phase 1 controls plus new ricochet/friendly-fire behavior.
+For manual play, run the main scene and test the Phase 1 controls, Task 1 ricochet/friendly-fire behavior, and Task 2 combat feedback.
 
 Minimum foundation test:
 
@@ -199,15 +208,16 @@ Or open `project.godot` directly in the Godot editor.
 
 **Phase 2: Combat Systems**
 
-Task 1 is implemented. Continue with manual verification before starting the next combat task.
+Task 1 is manually verified. Task 2 is implemented; manually test it before beginning the next combat task.
 
 ## Exact Next Tasks
 
 1. Run the main scene in Godot 4.8.
-2. Fire at arena walls and verify configured bounces, direction, and exhaustion.
-3. Verify an unreflected projectile does not hurt its shooter.
-4. Verify an enemy can be hit and a reflected projectile can hit the original shooter.
-5. Record manual results before beginning the next Phase 2 task.
+2. Verify enemy hit flash restoration under rapid repeated hits.
+3. Verify player damage feedback while moving, aiming, and shooting.
+4. Verify wall, enemy, and player impact effects are distinct and short-lived.
+5. Verify the enemy death burst is visible and wave progression continues.
+6. Record manual results before beginning the next Phase 2 task.
 
 ## Important Technical Decisions
 
@@ -220,20 +230,20 @@ Task 1 is implemented. Continue with manual verification before starting the nex
 
 ## Current Blockers
 
-- Manual verification of Phase 2 Task 1 is pending.
+- Manual verification of Phase 2 Task 2 combat feedback is pending.
 - The complete Kenney pack is intentionally excluded; only referenced assets are included locally.
 
 ## CONTINUATION GUIDE FOR THE NEXT AI SESSION
 
 - **Current development phase:** Phase 2 - Combat Systems (Task 1 implemented; phase remains in progress)
-- **Last completed milestone:** Phase 1 manually verified (11 checks); Task 1 automated implementation checks passed
-- **Current working state:** Configurable wall ricochets and friendly fire are implemented; manual verification of these new behaviors is pending
-- **Files recently modified:** `scripts/projectiles/projectile.gd`, `scenes/projectiles/projectile.tscn`, `scenes/main/main.tscn`, `tests/projectile_combat_test.gd`, `tests/projectile_combat_test.tscn`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
-- **Known errors:** No known import, parser, or headless startup errors; manual Task 1 behavior is unverified
-- **Features that have been verified:** Phase 1: 11 user-reported manual checks; Task 1: focused headless physics tests for ricochet, exhaustion, enemy damage, owner immunity, and post-bounce self-damage
+- **Last completed milestone:** Phase 1 (11 manual checks) and Phase 2 Task 1 (10 manual checks, user-reported); Task 2 automated checks passed
+- **Current working state:** Combat feedback effects implemented; Task 2 manual visual/gameplay verification is pending
+- **Files recently modified:** `scripts/effects/combat_effect.gd`, `scenes/effects/combat_effect.tscn`, `scripts/enemies/enemy.gd`, `scripts/player/player.gd`, `scripts/projectiles/projectile.gd`, `scenes/player/player.tscn`, `tests/combat_feedback_test.gd`, `tests/combat_feedback_test.tscn`, `tests/projectile_combat_test.gd`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
+- **Known errors:** No known import, parser, or headless startup errors; Task 2 has not been manually visually tested
+- **Features that have been verified:** Phase 1: 11 user-reported manual checks; Task 1: 10 user-reported manual checks and focused automated physics tests; Task 2: automated flash, cleanup, collision effect, and wave tracking checks
 - **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
 - **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
-- **Features that have not been verified:** Manual ricochet count, bounce direction, player/enemy friendly fire, and shooter immunity after ricochet
-- **Immediate next task:** Manually test Task 1 in Godot 4.8
-- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, and test ricochets, exhausted bounces, enemy hits, shooter immunity, and reflected self-damage
-- **Instructions for continuing:** Do not redo Phase 1 or mark Phase 2 complete. Review the Task 1 implementation and automated tests, complete manual verification, then proceed to the next Phase 2 task.
+- **Features that have not been verified:** Task 2 visual timing/readability in-game for enemy/player flashes, wall/enemy/player impacts, and death bursts
+- **Immediate next task:** Manually test Task 2 combat feedback in Godot 4.8
+- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, rapidly hit enemies, take damage while moving/shooting, observe all projectile impact types, and defeat enemies while confirming waves advance
+- **Instructions for continuing:** Do not redo completed Phase 1 or Task 1 work. Verify Task 2 manually, record the result, and keep Phase 2 open until all its tasks are done.
