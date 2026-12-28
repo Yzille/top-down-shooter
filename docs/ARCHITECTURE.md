@@ -24,7 +24,7 @@ The projectile ignores its original shooter before the first successful ricochet
 
 Enemy and player sprites use restartable tweens for damage flashes. A new accepted hit kills the previous flash tween, applies the flash color, and starts a transition back to the sprite's captured original modulate; this prevents overlapping hit timers from restoring stale colors. Player feedback changes only the Sprite2D and leaves movement, aiming, and firing state untouched.
 
-Projectile contacts instantiate a small procedural `CombatEffect` scene: amber rings for wall impacts, orange rings for enemy impacts, and red feedback for player hits. Enemy death creates a short radial burst before queueing the enemy for removal; its death signal remains synchronous, so wave counts advance immediately. Each effect owns a short duration and queues itself for cleanup.
+Projectile contacts instantiate a procedural `CombatEffect` scene at the collision point: a larger amber ring-and-spark burst for wall impacts, orange rings for enemy impacts, and red feedback for player hits. Wall feedback is drawn above gameplay objects and lasts 0.36 seconds so it reads separately from the projectile; the effect remains visual-only and does not change ricochet state. Enemy death creates a short radial burst before queueing the enemy for removal; its death signal remains synchronous, so wave counts advance immediately. Each effect owns a short duration and queues itself for cleanup.
 
 ### Damage System
 
@@ -32,7 +32,7 @@ Damage should be communicated through a reusable interface or small domain event
 
 ### Arena and Waves
 
-The arena scene will own boundaries, spawn points, and level geometry. A wave director will manage spawn timing and progression without owning enemy AI details.
+The current main-scene wave loop is uncapped wave survival: it tracks each enemy's synchronous death signal, increments the wave when the active count reaches zero, then starts the next wave after a two-second break. Enemy counts scale as `3 + 2 * wave`; there is no maximum-wave victory state. Automated progression verifies Waves 1-3 lead to Wave 4.
 
 The arena uses four StaticBody2D wall boundaries in the `arena_walls` group and collision layer 8.
 

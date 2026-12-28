@@ -24,7 +24,7 @@ These features are not implemented yet. This document describes the intended pro
 
 **Phase 2: Combat Systems**
 
-Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and manually verified (10 checks, user-reported). Phase 2 Task 2 (combat feedback) is implemented with automated checks and awaits manual gameplay testing.
+Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and manually verified (10 checks, user-reported). Phase 2 Task 2 (combat feedback) is implemented and automated regressions pass, but manual verification is still pending. The recent wall-effect visibility report prompted a more prominent wall burst. Automated wave checks confirm that Waves 1-3 lead to Wave 4; the game currently has no maximum wave or victory state and pauses for two seconds between waves.
 
 ## Current Project Status
 
@@ -51,11 +51,13 @@ Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Tas
 - Phase 2 Task 1: configurable projectile ricochets and friendly fire (10 manual checks passed, user-reported)
 - Focused automated tests for wall bounce, bounce exhaustion, enemy damage, owner immunity, and reflected self-damage
 - Phase 2 Task 2: enemy/player hit flashes, collision impact effects, and enemy death burst
+- Wall impact feedback strengthened with a brighter, larger burst, higher draw order, and longer lifetime
+- Automated wave progression verified through Wave 4; no maximum wave is configured
 
 ## Features Currently Being Implemented
 
-- Phase 2 Task 2 code and automated tests are complete.
-- Manual gameplay testing of combat feedback is pending.
+- Phase 2 Task 2 code and focused automated tests are complete.
+- Manual gameplay testing of combat feedback, especially wall-effect visibility, is pending.
 
 ## Features Not Yet Implemented
 
@@ -64,7 +66,8 @@ Remaining Phase 2 work includes knockback, hit-stop, screen shake, and any other
 ## Known Bugs and Limitations
 
 - Godot 4.8 is the official development version.
-- Phase 2 Task 2 visual feedback has not yet been manually tested.
+- Phase 2 Task 2 has not yet been manually re-tested after the wall-impact readability changes.
+- The Wave 3 stop was not reproduced: progression has no cap, and the next wave begins after the existing two-second break. There is no victory state in the current uncapped-wave implementation.
 - Default `icon.svg` is not game-specific art.
 - Automated projectile tests are in `tests/projectile_combat_test.tscn`.
 
@@ -172,15 +175,17 @@ Exact source files currently copied:
 Run each focused projectile case with Godot 4.8 from the project root:
 
 ```text
-godot --headless --path . tests/projectile_combat_test.tscn -- --case=ricochet
-godot --headless --path . tests/projectile_combat_test.tscn -- --case=exhaustion
-godot --headless --path . tests/projectile_combat_test.tscn -- --case=enemy_damage
-godot --headless --path . tests/projectile_combat_test.tscn -- --case=owner_immunity
-godot --headless --path . tests/projectile_combat_test.tscn -- --case=owner_reflection
-godot --headless --path . tests/combat_feedback_test.tscn -- --case=repeated_enemy_hits
-godot --headless --path . tests/combat_feedback_test.tscn -- --case=player_damage
-godot --headless --path . tests/combat_feedback_test.tscn -- --case=impact_cleanup
-godot --headless --path . tests/combat_feedback_test.tscn -- --case=enemy_death
+godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=ricochet
+godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=repeated_wall_impacts
+godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=exhaustion
+godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=enemy_damage
+godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=owner_immunity
+godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=owner_reflection
+godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=repeated_enemy_hits
+godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=player_damage
+godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=impact_cleanup
+godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=enemy_death
+godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=wave_progression
 ```
 
 For manual play, run the main scene and test the Phase 1 controls, Task 1 ricochet/friendly-fire behavior, and Task 2 combat feedback.
@@ -215,9 +220,10 @@ Task 1 is manually verified. Task 2 is implemented; manually test it before begi
 1. Run the main scene in Godot 4.8.
 2. Verify enemy hit flash restoration under rapid repeated hits.
 3. Verify player damage feedback while moving, aiming, and shooting.
-4. Verify wall, enemy, and player impact effects are distinct and short-lived.
-5. Verify the enemy death burst is visible and wave progression continues.
-6. Record manual results before beginning the next Phase 2 task.
+4. Verify visible wall impacts at the collision point, including repeated wall hits, and confirm ricochet behavior is unchanged.
+5. Verify enemy/player impacts and the death burst are visible and short-lived.
+6. Defeat all enemies in Waves 1, 2, and 3; wait through the two-second inter-wave break and confirm Wave 4 starts.
+7. Record manual results before beginning the next Phase 2 task.
 
 ## Important Technical Decisions
 
@@ -236,14 +242,14 @@ Task 1 is manually verified. Task 2 is implemented; manually test it before begi
 ## CONTINUATION GUIDE FOR THE NEXT AI SESSION
 
 - **Current development phase:** Phase 2 - Combat Systems (Task 1 implemented; phase remains in progress)
-- **Last completed milestone:** Phase 1 (11 manual checks) and Phase 2 Task 1 (10 manual checks, user-reported); Task 2 automated checks passed
-- **Current working state:** Combat feedback effects implemented; Task 2 manual visual/gameplay verification is pending
-- **Files recently modified:** `scripts/effects/combat_effect.gd`, `scenes/effects/combat_effect.tscn`, `scripts/enemies/enemy.gd`, `scripts/player/player.gd`, `scripts/projectiles/projectile.gd`, `scenes/player/player.tscn`, `tests/combat_feedback_test.gd`, `tests/combat_feedback_test.tscn`, `tests/projectile_combat_test.gd`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
-- **Known errors:** No known import, parser, or headless startup errors; Task 2 has not been manually visually tested
-- **Features that have been verified:** Phase 1: 11 user-reported manual checks; Task 1: 10 user-reported manual checks and focused automated physics tests; Task 2: automated flash, cleanup, collision effect, and wave tracking checks
+- **Last completed milestone:** Phase 1 (11 manual checks) and Phase 2 Task 1 (10 manual checks, user-reported); Task 2 automated regressions pass, manual retest pending
+- **Current working state:** Wall impact effect readability strengthened. Wave 1-4 progression is automated-tested; no wave limit exists. Task 2 still awaits manual verification.
+- **Files modified for the latest fix:** `scripts/effects/combat_effect.gd`, `scenes/effects/combat_effect.tscn`, `scripts/projectiles/projectile.gd`, `scripts/enemies/enemy.gd`, `scripts/player/player.gd`, `tests/projectile_combat_test.gd`, `tests/combat_feedback_test.gd`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
+- **Known errors:** No known import, parser, or headless startup errors. The reported wall visibility problem has not been rechecked in-game. The Wave 3 stall was not reproduced in the automated progression test.
+- **Features that have been verified:** Phase 1: 11 user-reported manual checks; Task 1: 10 user-reported manual checks; Task 2 automated checks: hit flashes, cleanup, impact creation/placement, repeated wall impacts, enemy death/wave tracking, and progression from Wave 1 through Wave 4
 - **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
 - **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
-- **Features that have not been verified:** Task 2 visual timing/readability in-game for enemy/player flashes, wall/enemy/player impacts, and death bursts
-- **Immediate next task:** Manually test Task 2 combat feedback in Godot 4.8
-- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, rapidly hit enemies, take damage while moving/shooting, observe all projectile impact types, and defeat enemies while confirming waves advance
+- **Features that have not been verified:** Task 2 visual timing/readability in-game, especially the revised wall impact; the user-reported Wave 3 stall has not been manually re-tested
+- **Immediate next task:** Manually retest Task 2 combat feedback and Wave 1-to-4 progression in Godot 4.8
+- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, rapidly hit enemies, take damage while moving/shooting, observe repeated wall impacts and their collision placement, then defeat Waves 1-3 and wait through each two-second break to see Wave 4
 - **Instructions for continuing:** Do not redo completed Phase 1 or Task 1 work. Verify Task 2 manually, record the result, and keep Phase 2 open until all its tasks are done.

@@ -351,3 +351,46 @@ Each case was launched separately with Godot 4.8:
 
 - Manually inspect hit-flash timing, player damage feedback, impact types/lifetime, and death feedback in-game.
 - Continue with the next Phase 2 task only after review/testing.
+
+## 2026-12-28 - Phase 2 Task 2 Manual-Test Follow-up
+
+### Investigation Findings
+
+- The projectile wall-collision path already created a `WALL_IMPACT` effect at `KinematicCollision2D.get_position()` before performing the existing ricochet. The effect call, type, and contact position were correct; the observed problem was not a missing call. The generic effect was too small/brief and had no explicit foreground draw order, so its readability was strengthened.
+- The main-scene wave loop has no maximum-wave setting or three-wave branch. Enemy deaths decrement the active count synchronously; after it reaches zero, the loop increments the wave and schedules the next spawn after a two-second break. The current behavior is uncapped wave survival, not a three-wave run with a missing victory screen.
+- The user-reported Wave 3 stall was not reproduced in the automated test; Waves 1, 2, and 3 correctly lead to Wave 4. The two-second empty-arena delay is present. Manual confirmation after waiting through that delay is still needed.
+
+### Changes
+
+- Made the wall impact a larger amber ring-and-spark burst, increased its lifetime to 0.36 seconds, and set the effect root to top-level with Z index 20.
+- Parent impact effects before assigning global position in projectile, player, and enemy code, avoiding inherited transform placement errors.
+- Expanded projectile regressions to check the wall effect type, exact wall contact point, draw order, cleanup, repeated collisions, and preserved bounce/speed state.
+- Added a deterministic progression regression covering completion of Waves 1-3 and the scaled 11-enemy Wave 4.
+- Corrected test timing/setup assertions uncovered during execution; no wave-manager gameplay code needed modification.
+
+### Files Modified
+
+- `scripts/effects/combat_effect.gd`
+- `scenes/effects/combat_effect.tscn`
+- `scripts/projectiles/projectile.gd`
+- `scripts/enemies/enemy.gd`
+- `scripts/player/player.gd`
+- `tests/projectile_combat_test.gd`
+- `tests/combat_feedback_test.gd`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Automated Verification
+
+- Godot 4.8 headless project import: passed.
+- Main scene headless startup for 120 iterations: exited successfully.
+- Projectile regressions: ricochet and wall effect placement/cleanup (5/5 assertions), repeated wall impacts (2/2), ricochet exhaustion (1/1), enemy damage/effect (2/2), owner immunity (1/1), and reflected owner damage (2/2) passed.
+- Combat-feedback regressions: repeated enemy flash (1/1), player damage feedback (1/1), impact cleanup (1/1), enemy death/wave tracking (1/1), and Wave 1-4 progression (1/1) passed.
+- No graphical in-game verification was performed. These automated checks establish effect creation, placement, draw-order metadata, and cleanup, not perceived visual readability.
+
+### Remaining Work
+
+- Manually re-test wall impact visibility and repeated hits, including that bounce direction/speed/count remain unaffected.
+- Defeat Waves 1-3 in the main scene and wait through each two-second break to confirm Wave 4 appears.
+- Re-test other Task 2 combat visuals in-game. Task 2 and Phase 2 remain incomplete pending manual verification.
