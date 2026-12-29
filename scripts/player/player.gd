@@ -26,7 +26,7 @@ func _ready() -> void:
 	health_changed.emit(health, maximum_health)
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var input_direction := Input.get_vector(
 		"move_left",
 		"move_right",
