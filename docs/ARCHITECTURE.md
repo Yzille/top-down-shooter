@@ -16,7 +16,7 @@ Enemy scenes will share a reusable damage and health interface while preserving 
 
 ### Weapons and Projectiles
 
-`resources/weapons/sidearm.tres` is a `WeaponDefinition` Resource containing name, damage, fire interval, magazine capacity, starting reserve, reload duration, and projectile scene. `WeaponRuntime` owns ammunition, cadence, reload state/timing, and fire/reload request validation. It emits `weapon_fired`, `ammo_changed`, `reload_started`, and `reload_completed`; it has no dependency on player input or actor nodes. The player handles the accepted-fire signal and instantiates the configured projectile with the weapon damage and itself as source. Hold-to-fire remains supported by repeated player requests, with the runtime enforcing one shot per configured interval.
+`resources/weapons/sidearm.tres` is a `WeaponDefinition` Resource containing name, damage, fire interval, magazine capacity, starting reserve, reload duration, and projectile scene. `WeaponRuntime` owns ammunition, cadence, reload state/timing, and fire/reload request validation. It emits `weapon_fired`, `ammo_changed`, `reload_started`, `reload_completed`, and `reload_cancelled`; it has no dependency on player input or actor nodes. A reload can complete only while active, and player death cancels it synchronously without transferring ammunition. The player handles the accepted-fire signal and instantiates the configured projectile with the weapon damage and itself as source. Hold-to-fire remains supported by repeated player requests, with the runtime enforcing one shot per configured interval, including across reloads.
 
 The projectile scene continues to own projectile movement and collision behavior. It exports speed, damage, lifetime, and maximum ricochets. Each projectile tracks remaining ricochets, direction, shooter, and already-hit target instance IDs. Projectiles use `CharacterBody2D.move_and_collide()` for swept collision. They reflect from arena wall group members using the collision normal, retain their speed, and are removed on a wall collision after their ricochets are exhausted. Non-wall contacts apply damage once and consume the projectile.
 
@@ -57,7 +57,7 @@ Upgrade resources should contain benefits, drawbacks, rarity, and compatibility 
 
 ### User Interface
 
-UI scenes should listen to gameplay signals rather than manipulating player/enemy internals. The main scene binds its `WeaponRuntime` to the bottom-right `AmmoHUD` scene. The HUD initializes from the runtime's current magazine, reserve, and reload state, then listens to `ammo_changed`, `reload_started`, and `reload_completed`; it displays state only and never requests weapon actions. The main menu, HUD, pause, upgrade selection, and game-over screens should remain independent scenes.
+UI scenes should listen to gameplay signals rather than manipulating player/enemy internals. The main scene binds its `WeaponRuntime` to the bottom-right `AmmoHUD` scene. The HUD initializes from the runtime's current magazine, reserve, and reload state, then listens to `ammo_changed`, `reload_started`, `reload_completed`, and `reload_cancelled`; it displays state only and never requests weapon actions. The main menu, HUD, pause, upgrade selection, and game-over screens should remain independent scenes.
 
 ## Communication Rules
 

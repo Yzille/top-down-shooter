@@ -5,6 +5,7 @@ signal weapon_fired(projectile_scene: PackedScene, damage: int)
 signal ammo_changed(magazine_ammunition: int, reserve_ammunition: int)
 signal reload_started
 signal reload_completed
+signal reload_cancelled
 
 @export var definition: WeaponDefinition
 
@@ -83,7 +84,20 @@ func request_reload() -> bool:
 	return true
 
 
+func cancel_reload() -> bool:
+	if not _configuration_valid or not _is_reloading:
+		return false
+
+	_is_reloading = false
+	_reload_time_remaining = 0.0
+	reload_cancelled.emit()
+	return true
+
+
 func _complete_reload() -> void:
+	if not _configuration_valid or not _is_reloading:
+		return
+
 	var missing_ammunition := definition.magazine_capacity - _magazine_ammunition
 	var transferred_ammunition := mini(missing_ammunition, _reserve_ammunition)
 	_magazine_ammunition += transferred_ammunition

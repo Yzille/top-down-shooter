@@ -1,5 +1,46 @@
 # Development Log
 
+## 2026-12-29 - Phase 1 Task 3: Weapon Reload and Firing Edge-Case Hardening
+
+### Investigation and Confirmed Issue
+
+- The player stopped its own physics processing on death, but the child `WeaponRuntime` continued processing. A reload already in progress therefore completed after death, transferring ammunition and emitting `reload_completed`; the HUD also remained in its reload state until that completion.
+- Reproduced by firing once, beginning a reload, killing the player, and advancing the weapon runtime by the reload duration. Before the fix, ammunition changed after death.
+- Repeated reload requests, empty-magazine fire blocking, reload transfer bounds, and cadence accounting were already enforced by the runtime. Expanded tests now protect those behaviors.
+
+### Fixes
+
+- Added `WeaponRuntime.cancel_reload()`, which clears active reload state/timing and emits `reload_cancelled` without changing ammunition. `_complete_reload()` now no-ops unless a valid reload is still active, preventing stale/repeated completion calls from transferring ammo.
+- Player death cancels an active weapon reload synchronously.
+- Ammo HUD listens for `reload_cancelled` and immediately hides its reload indicator.
+- Expanded runtime tests for fire requests/projectile creation during reload, repeated reload/completion, no-reserve empty magazines, cadence across reload completion, player-death cancellation, restarted weapon/HUD initialization, and ammunition conservation.
+
+### Files Modified
+
+- `scripts/weapons/weapon_runtime.gd`
+- `scripts/player/player.gd`
+- `scripts/ui/ammo_hud.gd`
+- `tests/weapon_runtime_test.gd`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Automated Verification
+
+- Godot 4.8 headless editor import/parser: exited 0.
+- Weapon runtime suite: **18/18 passed**.
+- Ammo HUD suite: **5/5 passed**.
+- Projectile regressions: **13/13 passed** across six focused test invocations.
+- Combat-feedback regressions: **6/6 passed** across six focused test invocations.
+- Main scene headless startup: exited 0 after 300 iterations.
+- `git diff --check`: passed.
+- Automated tests only; no manual gameplay testing was performed.
+
+### Remaining Work
+
+- Manually perform the Phase 1 Task 3 checklist in the README, especially hold-fire during reload and death/restart during reload.
+- Phase 1 Task 3 is not ready for final acceptance until manual gameplay checks pass.
+
 ## 2026-12-29 - Phase 1 Tactical Foundation: Ammo HUD
 
 ### Implemented

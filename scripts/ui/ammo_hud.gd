@@ -19,11 +19,14 @@ func bind_weapon_runtime(weapon_runtime: WeaponRuntime) -> void:
 			_weapon_runtime.reload_started.disconnect(_on_reload_started)
 		if _weapon_runtime.reload_completed.is_connected(_on_reload_completed):
 			_weapon_runtime.reload_completed.disconnect(_on_reload_completed)
+		if _weapon_runtime.reload_cancelled.is_connected(_on_reload_cancelled):
+			_weapon_runtime.reload_cancelled.disconnect(_on_reload_cancelled)
 
 	_weapon_runtime = weapon_runtime
 	_weapon_runtime.ammo_changed.connect(_on_ammo_changed)
 	_weapon_runtime.reload_started.connect(_on_reload_started)
 	_weapon_runtime.reload_completed.connect(_on_reload_completed)
+	_weapon_runtime.reload_cancelled.connect(_on_reload_cancelled)
 	_refresh_from_runtime()
 
 
@@ -44,4 +47,8 @@ func _on_reload_started() -> void:
 
 
 func _on_reload_completed() -> void:
+	reload_label.visible = false
+
+
+func _on_reload_cancelled() -> void:
 	reload_label.visible = false

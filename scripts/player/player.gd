@@ -68,6 +68,7 @@ func take_damage(amount: int) -> void:
 	_play_damage_feedback()
 
 	if health == 0:
+		weapon_runtime.cancel_reload()
 		died.emit()
 		set_physics_process(false)
 		return
