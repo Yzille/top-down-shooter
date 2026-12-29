@@ -57,7 +57,7 @@ Upgrade resources should contain benefits, drawbacks, rarity, and compatibility 
 
 ### User Interface
 
-UI scenes should listen to gameplay signals rather than manipulating player/enemy internals. The main menu, HUD, pause, upgrade selection, and game-over screens should remain independent scenes.
+UI scenes should listen to gameplay signals rather than manipulating player/enemy internals. The main scene binds its `WeaponRuntime` to the bottom-right `AmmoHUD` scene. The HUD initializes from the runtime's current magazine, reserve, and reload state, then listens to `ammo_changed`, `reload_started`, and `reload_completed`; it displays state only and never requests weapon actions. The main menu, HUD, pause, upgrade selection, and game-over screens should remain independent scenes.
 
 ## Communication Rules
 

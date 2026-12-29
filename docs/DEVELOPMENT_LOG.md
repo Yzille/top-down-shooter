@@ -1,5 +1,44 @@
 # Development Log
 
+## 2026-12-29 - Phase 1 Tactical Foundation: Ammo HUD
+
+### Implemented
+
+- Added a reusable `AmmoHUD` scene positioned at the bottom-right of the viewport, apart from the existing top-left health/wave stack and centered status message.
+- The main scene binds the HUD to the player's `WeaponRuntime`. Binding reads current magazine, reserve, and reload state immediately, then listens to `ammo_changed`, `reload_started`, and `reload_completed`.
+- The HUD displays magazine/reserve ammunition and a visible `RELOADING...` indicator without managing ammo or issuing weapon actions.
+- Added focused tests for initial display, shot updates, zero-ammo display, reload indicator and transfer updates, and fresh-run initialization.
+
+### Files Created
+
+- `scripts/ui/ammo_hud.gd`
+- `scenes/ui/ammo_hud.tscn`
+- `tests/ammo_hud_test.gd`
+- `tests/ammo_hud_test.tscn`
+
+### Files Modified
+
+- `scripts/main/main.gd`
+- `scenes/main/main.tscn`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Verification
+
+- Godot 4.8 headless editor import: exited 0.
+- Ammo HUD automated tests: **5/5 passed** (initial state, firing update, empty magazine, reload display/transfer, new-run initialization, and main-scene runtime binding).
+- Weapon runtime regression suite: **10/10 passed**.
+- Existing projectile and combat-feedback test cases: each invocation exited 0.
+- Main scene headless startup for 120 frames: exited 0.
+- `git diff --check`: passed.
+- Manual in-game visual and gameplay verification has not been performed.
+
+### Remaining Work
+
+- Manually inspect HUD placement/readability, firing updates to zero, reload indicator visibility, ammo transfer, and HUD reset after defeat/restart.
+- No reload cancellation exists in `WeaponRuntime`; HUD responds to the current start/completion lifecycle.
+
 ## 2026-12-26 - Phase 0: Project Investigation
 
 ### Features Implemented

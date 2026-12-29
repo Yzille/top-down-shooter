@@ -8,6 +8,8 @@ const SPAWN_RADIUS: float = 320.0
 @onready var wave_label: Label = $CanvasLayer/HUD/WaveLabel
 @onready var health_label: Label = $CanvasLayer/HUD/HealthLabel
 @onready var status_label: Label = $CanvasLayer/StatusLabel
+@onready var weapon_runtime: WeaponRuntime = $Player/WeaponRuntime
+@onready var ammo_hud: AmmoHUD = $CanvasLayer/AmmoHUD
 
 var wave: int = 1
 var enemies_remaining: int = 0
@@ -18,6 +20,7 @@ var wave_break_timer: float = 0.0
 func _ready() -> void:
 	player.health_changed.connect(_on_player_health_changed)
 	player.died.connect(_on_player_died)
+	ammo_hud.bind_weapon_runtime(weapon_runtime)
 	status_label.text = "WAVE %d" % wave
 	status_label.visible = true
 	_start_wave_break(1.5)

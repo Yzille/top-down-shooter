@@ -20,7 +20,7 @@ The current prototype includes movement, mouse aiming, projectile shooting, enem
 
 **Phase 1: Tactical Combat Foundation**
 
-Task 1, a data-driven single-sidearm weapon runtime, is implemented with automated tests. Manual firing/reload verification is pending. Earlier Phase 1 foundation checks and Phase 2 ricochet/combat-feedback work remain documented below; the wider tactical modes are not implemented.
+Task 1, a data-driven single-sidearm weapon runtime and Ammo HUD, is implemented with automated tests. Manual firing, reload, and HUD visual verification is pending. Earlier Phase 1 foundation checks and Phase 2 ricochet/combat-feedback work remain documented below; the wider tactical modes are not implemented.
 
 ## Current Project Status
 
@@ -29,7 +29,7 @@ Task 1, a data-driven single-sidearm weapon runtime, is implemented with automat
 - Documentation is maintained in `README.md`, `AGENTS.md`, and `docs/`.
 - The complete Kenney pack remains outside the repository; only required sprites and its license are included.
 - Player, enemy, and projectile scenes use the repository-local Kenney sprites.
-- The current worktree contains uncommitted sidearm implementation changes.
+- The current worktree contains uncommitted sidearm, Ammo HUD, and player warning cleanup changes.
 
 ## Completed Features
 
@@ -51,22 +51,24 @@ Task 1, a data-driven single-sidearm weapon runtime, is implemented with automat
 - Automated wave progression verified through Wave 4; no maximum wave is configured
 - Phase 1 Task 1: data-driven sidearm configuration and runtime with magazine, reserve, fire cadence, and reload
 - Focused sidearm tests for ammunition, firing, reload transfer, signals, and player projectile integration
+- Bottom-right Ammo HUD displays magazine/reserve values and reload status from weapon runtime signals
+- Focused Ammo HUD tests cover initial runtime binding, firing updates, empty magazines, reload status/transfer, and fresh-run initialization
 
 ## Features Currently Being Implemented
 
-- Sidearm runtime implementation and automated tests are complete.
-- Manual firing, empty-magazine, and reload testing is pending.
+- Sidearm runtime and Ammo HUD implementation and automated tests are complete.
+- Manual firing, reload, and HUD visual testing is pending.
 
 ## Features Not Yet Implemented
 
-The tactical foundation still needs ammo UI, multiple weapon categories, armor, tactical bot behavior, and focused test-map support. The planned match modes, team rules, economy, and multiplayer are not implemented.
+The tactical foundation still needs multiple weapon categories, armor, tactical bot behavior, and focused test-map support. The planned match modes, team rules, economy, and multiplayer are not implemented.
 
 ## Known Bugs and Limitations
 
 - Godot 4.8 is the official development version.
-- Only one configured sidearm exists; there is no ammo HUD or weapon switching.
+- Only one configured sidearm exists; weapon switching is not implemented.
 - Reload uses the R key while alive; after defeat, the existing main-scene R handler restarts the run.
-- Automated sidearm tests passed, but firing and reloading have not been manually verified in the running game; no ammo display is wired to `ammo_changed`.
+- Automated sidearm and Ammo HUD tests passed, but firing, reloading, and the HUD appearance have not been manually verified in the running game.
 - Phase 2 Task 2 has not yet been manually re-tested after the wall-impact readability changes.
 - There is no three-wave cap or victory state. The user clarified that the empty arena showed the `CELL DESTROYED` defeat text; player death intentionally stops the main scene's wave processing. The user also reports that pressing R starts a fresh run at full health and Wave 1.
 - Real-time wave timer behavior has not been independently automated in this session. The existing deterministic progression case calls the manager's process method directly and should not be treated as a full runtime reproduction.
@@ -97,13 +99,15 @@ The tactical foundation still needs ammo UI, multiple weapon categories, armor, 
 |   |-- player/
 |   |-- enemies/
 |   |-- projectiles/
-|   `-- effects/
+|   |-- effects/
+|   `-- ui/
 |-- scripts/
 |   |-- main/
 |   |-- player/
 |   |-- enemies/
 |   |-- projectiles/
 |   |-- effects/
+|   |-- ui/
 |   `-- weapons/
 |-- resources/
 |   `-- weapons/sidearm.tres
@@ -113,7 +117,9 @@ The tactical foundation still needs ammo UI, multiple weapon categories, armor, 
 |   |-- combat_feedback_test.gd
 |   |-- combat_feedback_test.tscn
 |   |-- weapon_runtime_test.gd
-|   `-- weapon_runtime_test.tscn
+|   |-- weapon_runtime_test.tscn
+|   |-- ammo_hud_test.gd
+|   `-- ammo_hud_test.tscn
 |-- docs/
 |   |-- ARCHITECTURE.md
 |   |-- DEVELOPMENT_LOG.md
@@ -197,6 +203,7 @@ godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --cas
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=enemy_death
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=wave_progression
 godot --headless --path . --scene res://tests/weapon_runtime_test.tscn
+godot --headless --path . --scene res://tests/ammo_hud_test.tscn
 ```
 
 For manual play, run the main scene and verify the existing controls, ricochet/friendly-fire behavior, combat feedback, and the new sidearm firing/reload loop.
@@ -224,16 +231,17 @@ Or open `project.godot` directly in the Godot editor.
 
 **Phase 1: Tactical Combat Foundation**
 
-Task 1, the single-sidearm runtime, is implemented and automated-tested. Manually verify firing cadence, ammunition depletion, and reload before extending the tactical combat foundation.
+Task 1, the single-sidearm runtime and Ammo HUD, is implemented and automated-tested. Manually verify firing cadence, ammunition depletion, reload, and HUD readability before extending the tactical combat foundation.
 
 ## Exact Next Tasks
 
-1. Run the main scene in Godot 4.8.
-2. Hold the primary mouse button and confirm the sidearm fires at its configured cadence until the magazine is empty.
-3. Confirm an empty magazine prevents further shots.
-4. Press R while alive, wait for reload completion, and confirm magazine/reserve values transfer correctly.
-5. Confirm movement, aiming, player health, enemy damage, ricochet, combat feedback, defeat, and restart still behave as before.
-6. Record manual results before beginning the next tactical-foundation task.
+1. Run the main scene in Godot 4.8 and confirm the Ammo HUD appears in the bottom-right, separate from health/wave and center status text.
+2. Hold the primary mouse button and confirm the displayed magazine count drops at the sidearm's firing cadence until it reaches zero.
+3. Confirm an empty magazine prevents further shots and the HUD continues to show zero.
+4. Press R while alive, confirm `RELOADING...` appears, then disappears after reload and that both ammo values update.
+5. Confirm the HUD resets to starting ammunition after R restarts the game following defeat.
+6. Confirm movement, aiming, player health, enemy damage, ricochet, combat feedback, defeat, and restart still behave as before.
+7. Record manual results before beginning the next tactical-foundation task.
 
 ## Important Technical Decisions
 
@@ -253,14 +261,14 @@ Task 1, the single-sidearm runtime, is implemented and automated-tested. Manuall
 ## CONTINUATION GUIDE FOR THE NEXT AI SESSION
 
 - **Current development phase:** Phase 1 - Tactical Combat Foundation
-- **Last completed milestone:** Data-driven single-sidearm runtime implemented; focused automated acceptance tests pass
-- **Current working state:** Player requests firing/reload through a reusable weapon runtime and sidearm Resource. Manual firing/reload verification is pending.
-- **Files modified for this task:** `scripts/weapons/weapon_definition.gd`, `scripts/weapons/weapon_runtime.gd`, `resources/weapons/sidearm.tres`, `scripts/player/player.gd`, `scenes/player/player.tscn`, `project.godot`, `tests/weapon_runtime_test.gd`, `tests/weapon_runtime_test.tscn`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
-- **Known errors:** No known parser, resource-load, or headless main-scene startup errors. No ammo HUD or weapon switching exists. Manual gameplay behavior is not verified.
-- **Features that have been verified:** Sidearm initial ammo, firing, cadence, empty blocking, reload timing/state, transfer limits, non-negative ammo, no ammo creation, signals, and player projectile integration passed focused automated tests. Existing projectile and combat-feedback regression cases passed.
+- **Last completed milestone:** Data-driven single-sidearm runtime and signal-driven Ammo HUD implemented; focused automated tests pass
+- **Current working state:** The HUD binds to the player's `WeaponRuntime`, initializes from current state, and updates from ammunition/reload signals. Manual firing/reload and visual verification is pending.
+- **Files modified for this task:** `scripts/ui/ammo_hud.gd`, `scenes/ui/ammo_hud.tscn`, `scripts/main/main.gd`, `scenes/main/main.tscn`, `tests/ammo_hud_test.gd`, `tests/ammo_hud_test.tscn`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
+- **Known errors:** No known parser or resource-load errors. Weapon switching is not implemented. Manual gameplay behavior and HUD readability are not verified.
+- **Features that have been verified:** Sidearm initial ammo, firing, cadence, empty blocking, reload timing/state, transfer limits, non-negative ammo, no ammo creation, signals, and player projectile integration passed focused automated tests. Ammo HUD main-scene binding, initialization, shot/empty updates, reload status/transfer, and new-run initialization passed focused automated tests. Existing projectile and combat-feedback regression cases passed.
 - **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
 - **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
-- **Features that have not been verified:** Manual firing cadence, empty-magazine handling, reload timing/ammo transfer, and all previously pending combat-feedback visual checks
-- **Immediate next task:** Manually verify the sidearm in the running main scene; then consider an ammo HUD that subscribes to weapon state signals
-- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, hold left mouse until empty, confirm no more shots, press R while alive, wait 1.5 seconds, and confirm the magazine refills from reserve. Confirm R after defeat still restarts.
+- **Features that have not been verified:** Manual firing cadence, empty-magazine handling, reload timing/ammo transfer, HUD placement/readability, and all previously pending combat-feedback visual checks
+- **Immediate next task:** Manually verify sidearm and Ammo HUD in the running main scene
+- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, inspect the bottom-right HUD, hold left mouse until empty, confirm the display reaches zero, press R while alive, confirm `RELOADING...` and updated ammo after 1.5 seconds, then verify R after defeat restarts with full ammo.
 - **Instructions for continuing:** Preserve current movement, aiming, projectile, ricochet, health, enemy, and feedback behavior. Do not add weapon switching, armor, game modes, or networking in this task.
