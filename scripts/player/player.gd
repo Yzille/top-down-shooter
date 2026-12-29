@@ -9,26 +9,24 @@ signal died
 @export var move_speed: float = 220.0
 @export var maximum_health: int = 100
 @export var invulnerability_time: float = 0.8
-@export var projectile_scene: PackedScene
 
 var health: int
 var can_take_damage: bool = true
-var fire_cooldown: float = 0.0
 var original_sprite_modulate: Color
 var damage_flash_tween: Tween
 
 @onready var sprite: Sprite2D = $Sprite
+@onready var weapon_runtime: WeaponRuntime = $WeaponRuntime
 
 
 func _ready() -> void:
 	health = maximum_health
 	original_sprite_modulate = sprite.modulate
+	weapon_runtime.weapon_fired.connect(_on_weapon_fired)
 	health_changed.emit(health, maximum_health)
 
 
 func _physics_process(delta: float) -> void:
-	fire_cooldown = maxf(fire_cooldown - delta, 0.0)
-
 	var input_direction := Input.get_vector(
 		"move_left",
 		"move_right",
@@ -40,20 +38,24 @@ func _physics_process(delta: float) -> void:
 
 	look_at(get_global_mouse_position())
 
+	if Input.is_action_just_pressed("reload"):
+		weapon_runtime.request_reload()
+
 	if Input.is_action_pressed("shoot"):
-		_shoot()
+		weapon_runtime.request_fire()
 
 
-func _shoot() -> void:
-	if fire_cooldown > 0.0 or projectile_scene == null:
+func _on_weapon_fired(projectile_scene: PackedScene, damage: int) -> void:
+	var projectile := projectile_scene.instantiate() as CharacterBody2D
+	if projectile == null:
+		push_error("Weapon projectile scene must have a CharacterBody2D root.")
 		return
 
-	fire_cooldown = 0.12
-	var projectile: CharacterBody2D = projectile_scene.instantiate()
 	projectile.global_position = global_position + Vector2.RIGHT.rotated(rotation) * 32.0
 	projectile.rotation = rotation
 	projectile.set("direction", Vector2.RIGHT.rotated(rotation))
 	projectile.set("source", self)
+	projectile.set("damage", damage)
 	get_tree().current_scene.add_child(projectile)
 
 

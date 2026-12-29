@@ -2,13 +2,13 @@
 
 ## Current State
 
-The Phase 1 foundation has been manually verified (11 checks, user-reported). Phase 2 Task 1 (ricochet and friendly fire) has been manually verified (10 checks, user-reported). Task 2 (combat feedback) is implemented with focused automated checks and awaits manual visual/gameplay testing. The main scene owns wave progression and HUD updates. The player, enemy, projectile, and combat effect scenes are separate reusable scenes. The project officially targets Godot 4.8.
+The project officially targets Godot 4.8. The existing single-mode survival foundation and combat feedback remain in place. Phase 1 of the tactical direction has begun with a data-driven sidearm configuration and reusable weapon runtime; automated weapon tests pass, while manual firing/reload verification remains pending.
 
 ## Planned Top-Level Systems
 
 ### Player
 
-The player scene will own movement, aiming, health, invulnerability, and death state. A weapon component should own firing configuration and delegate projectile creation to a weapon/projectile system.
+The player retains movement, mouse aiming, health, invulnerability, and death state. It forwards fire/reload requests to a child `WeaponRuntime`; it does not own magazine, reserve, reload, or cadence state. Player input remains outside the runtime so future bots can request the same weapon actions.
 
 ### Enemies
 
@@ -16,7 +16,9 @@ Enemy scenes will share a reusable damage and health interface while preserving 
 
 ### Weapons and Projectiles
 
-A base weapon resource/component will define firing behavior. The Phase 1 projectile scene exports speed, damage, lifetime, and maximum ricochets. Each projectile tracks remaining ricochets, direction, shooter, and already-hit target instance IDs. Projectiles use `CharacterBody2D.move_and_collide()` for swept collision. They reflect from arena wall group members using the collision normal, retain their speed, and are removed on a wall collision after their ricochets are exhausted. Non-wall contacts apply damage once and consume the projectile.
+`resources/weapons/sidearm.tres` is a `WeaponDefinition` Resource containing name, damage, fire interval, magazine capacity, starting reserve, reload duration, and projectile scene. `WeaponRuntime` owns ammunition, cadence, reload state/timing, and fire/reload request validation. It emits `weapon_fired`, `ammo_changed`, `reload_started`, and `reload_completed`; it has no dependency on player input or actor nodes. The player handles the accepted-fire signal and instantiates the configured projectile with the weapon damage and itself as source. Hold-to-fire remains supported by repeated player requests, with the runtime enforcing one shot per configured interval.
+
+The projectile scene continues to own projectile movement and collision behavior. It exports speed, damage, lifetime, and maximum ricochets. Each projectile tracks remaining ricochets, direction, shooter, and already-hit target instance IDs. Projectiles use `CharacterBody2D.move_and_collide()` for swept collision. They reflect from arena wall group members using the collision normal, retain their speed, and are removed on a wall collision after their ricochets are exhausted. Non-wall contacts apply damage once and consume the projectile.
 
 The projectile ignores its original shooter before the first successful ricochet. The shooter collision exception is removed on that bounce, allowing a later return hit. This keeps shooter immunity scoped to the unreflected shot.
 

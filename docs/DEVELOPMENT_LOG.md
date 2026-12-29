@@ -424,3 +424,46 @@ Each case was launched separately with Godot 4.8:
 - Confirm defeat stops the wave loop and R restarts with full health at Wave 1.
 - If an empty arena occurs without `CELL DESTROYED`, capture the exact HUD/status text and Godot debugger output to continue isolating the unconfirmed case.
 - Phase 2 Task 2 remains incomplete pending its required manual visual verification.
+
+## 2026-12-29 - Phase 1 Tactical Foundation Task 1: Sidearm Runtime
+
+### Implemented
+
+- Added a `WeaponDefinition` Resource script and a configured sidearm resource with 25 damage, a 0.25-second fire interval, 12-round magazine, 48 reserve rounds, and 1.5-second reload duration.
+- Added an input-independent `WeaponRuntime` node that owns ammunition, cadence, reload state, fire/reload request validation, and weapon/ammunition/reload signals.
+- Integrated the runtime as a child of the player. Holding shoot continues to request shots at physics cadence; the runtime enforces weapon cadence. The player spawns the configured existing projectile and applies configured damage.
+- Added a physical R-key `reload` input action. It reloads while alive; the existing main-scene R handler continues to restart after defeat.
+- Added focused runtime tests covering initial state, firing, cadence, empty magazines, reload timing and blocking, full/empty reload restrictions, partial reserve transfers, signal payloads, ammunition conservation, and player projectile integration.
+
+### Files Created
+
+- `scripts/weapons/weapon_definition.gd`
+- `scripts/weapons/weapon_runtime.gd`
+- `resources/weapons/sidearm.tres`
+- `tests/weapon_runtime_test.gd`
+- `tests/weapon_runtime_test.tscn`
+
+### Files Modified
+
+- `scripts/player/player.gd`
+- `scenes/player/player.tscn`
+- `project.godot`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Automated Verification
+
+- Godot 4.8 headless editor import: exited 0; new script classes were registered and the sidearm Resource loaded.
+- Weapon runtime acceptance suite: **10/10 checks passed**.
+- Existing projectile regressions: ricochet 5/5, repeated wall impacts 2/2, exhaustion 1/1, enemy damage 2/2, owner immunity 1/1, reflected owner damage 2/2.
+- Existing combat-feedback regressions: repeated enemy hit 1/1, player damage 1/1, player defeat 1/1, effect cleanup 1/1, enemy death tracking 1/1, wave progression 1/1.
+- Main scene headless startup for 120 frames: exited 0.
+- `git diff --check`: passed.
+- No manual gameplay testing was performed. Automated checks do not establish player-perceived firing cadence or reload feel.
+
+### Remaining Work
+
+- Manually verify held-fire cadence, empty-magazine behavior, reload duration/transfer, player movement/aim/shoot integration, and R restart after defeat.
+- There is no ammo HUD or weapon switching yet.
+- Recommended next small task after manual acceptance: display magazine/reserve values by subscribing to `ammo_changed`.

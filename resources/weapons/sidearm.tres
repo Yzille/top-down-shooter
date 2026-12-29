@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/projectile.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+weapon_name = "Sidearm"
+damage = 25
+fire_interval = 0.25
+magazine_capacity = 12
+starting_reserve_ammunition = 48
+reload_duration = 1.5
+projectile_scene = ExtResource("2")
