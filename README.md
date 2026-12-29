@@ -24,7 +24,7 @@ These features are not implemented yet. This document describes the intended pro
 
 **Phase 2: Combat Systems**
 
-Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and manually verified (10 checks, user-reported). Phase 2 Task 2 (combat feedback) is implemented and automated regressions pass, but manual verification is still pending. The recent wall-effect visibility report prompted a more prominent wall burst. Automated wave checks confirm that Waves 1-3 lead to Wave 4; the game currently has no maximum wave or victory state and pauses for two seconds between waves.
+Phase 1 is complete and all 11 gameplay checks were manually passed. Phase 2 Task 1 (ricochet projectiles and friendly fire) is implemented and manually verified (10 checks, user-reported). Phase 2 Task 2 (combat feedback) is implemented and automated regressions pass, but manual verification is still pending. The recent wall-effect visibility report prompted a more prominent wall burst. Wave survival is uncapped with a two-second break, but wave progression stops when the player is defeated. A prior deterministic test simulated the manager's process/timer steps; it did not verify wall-clock runtime progression.
 
 ## Current Project Status
 
@@ -67,9 +67,11 @@ Remaining Phase 2 work includes knockback, hit-stop, screen shake, and any other
 
 - Godot 4.8 is the official development version.
 - Phase 2 Task 2 has not yet been manually re-tested after the wall-impact readability changes.
-- The Wave 3 stop was not reproduced: progression has no cap, and the next wave begins after the existing two-second break. There is no victory state in the current uncapped-wave implementation.
+- There is no three-wave cap or victory state. The user clarified that the empty arena showed the `CELL DESTROYED` defeat text; player death intentionally stops the main scene's wave processing. The user also reports that pressing R starts a fresh run at full health and Wave 1.
+- Real-time wave timer behavior has not been independently automated in this session. The existing deterministic progression case calls the manager's process method directly and should not be treated as a full runtime reproduction.
 - Default `icon.svg` is not game-specific art.
 - Automated projectile tests are in `tests/projectile_combat_test.tscn`.
+- A focused player-death/defeat-state regression is in `tests/combat_feedback_test.tscn` (`--case=player_death`); runtime execution was inconclusive in the current CLI session.
 
 ## Current Project Structure
 
@@ -183,6 +185,7 @@ godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --c
 godot --headless --path . --scene res://tests/projectile_combat_test.tscn -- --case=owner_reflection
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=repeated_enemy_hits
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=player_damage
+godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=player_death
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=impact_cleanup
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=enemy_death
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=wave_progression
@@ -243,13 +246,13 @@ Task 1 is manually verified. Task 2 is implemented; manually test it before begi
 
 - **Current development phase:** Phase 2 - Combat Systems (Task 1 implemented; phase remains in progress)
 - **Last completed milestone:** Phase 1 (11 manual checks) and Phase 2 Task 1 (10 manual checks, user-reported); Task 2 automated regressions pass, manual retest pending
-- **Current working state:** Wall impact effect readability strengthened. Wave 1-4 progression is automated-tested; no wave limit exists. Task 2 still awaits manual verification.
-- **Files modified for the latest fix:** `scripts/effects/combat_effect.gd`, `scenes/effects/combat_effect.tscn`, `scripts/projectiles/projectile.gd`, `scripts/enemies/enemy.gd`, `scripts/player/player.gd`, `tests/projectile_combat_test.gd`, `tests/combat_feedback_test.gd`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
-- **Known errors:** No known import, parser, or headless startup errors. The reported wall visibility problem has not been rechecked in-game. The Wave 3 stall was not reproduced in the automated progression test.
+- **Current working state:** Wall impact effect readability was strengthened. No production gameplay source was changed in the latest lifecycle investigation. The user clarified that the apparent empty-arena stall coincided with the defeat screen, and reports R starts a fresh Wave 1 run. Task 2 still awaits manual verification.
+- **Files modified for the latest investigation:** `tests/combat_feedback_test.gd`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
+- **Known errors:** No production code error was confirmed. The new player-death regression parsed, but runtime execution did not produce test output in the current CLI session; do not treat it as passed. Real-time wave progression was not verified here.
 - **Features that have been verified:** Phase 1: 11 user-reported manual checks; Task 1: 10 user-reported manual checks; Task 2 automated checks: hit flashes, cleanup, impact creation/placement, repeated wall impacts, enemy death/wave tracking, and progression from Wave 1 through Wave 4
 - **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
 - **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
-- **Features that have not been verified:** Task 2 visual timing/readability in-game, especially the revised wall impact; the user-reported Wave 3 stall has not been manually re-tested
-- **Immediate next task:** Manually retest Task 2 combat feedback and Wave 1-to-4 progression in Godot 4.8
-- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, rapidly hit enemies, take damage while moving/shooting, observe repeated wall impacts and their collision placement, then defeat Waves 1-3 and wait through each two-second break to see Wave 4
+- **Features that have not been verified:** Task 2 visual timing/readability in-game, especially the revised wall impact; real-time Wave 1-to-4 progression and the two-second waits in this session
+- **Immediate next task:** Continue manual Task 2 feedback checks; if testing waves, distinguish the `CELL DESTROYED` defeat state from a living player in an empty arena
+- **Required manual editor operations:** Open `project.godot`, run `res://scenes/main/main.tscn`, verify wall impacts, then survive Waves 1-3 and wait through each two-second break. If `CELL DESTROYED` appears, press R and confirm a fresh, full-health Wave 1 run.
 - **Instructions for continuing:** Do not redo completed Phase 1 or Task 1 work. Verify Task 2 manually, record the result, and keep Phase 2 open until all its tasks are done.

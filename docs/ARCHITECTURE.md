@@ -32,7 +32,7 @@ Damage should be communicated through a reusable interface or small domain event
 
 ### Arena and Waves
 
-The current main-scene wave loop is uncapped wave survival: it tracks each enemy's synchronous death signal, increments the wave when the active count reaches zero, then starts the next wave after a two-second break. Enemy counts scale as `3 + 2 * wave`; there is no maximum-wave victory state. Automated progression verifies Waves 1-3 lead to Wave 4.
+The current main-scene wave loop is uncapped wave survival: it tracks each enemy's synchronous death signal, increments the wave when the active count reaches zero, then starts the next wave after a two-second break. Enemy counts scale as `3 + 2 * wave`; there is no maximum-wave victory state. Player death intentionally disables the main scene's processing, stopping wave advancement and leaving the defeat message visible. Enemy death feedback is a separate short-lived effect; the enemy emits `died` once before its deferred removal, so the effect does not delay the count update.
 
 The arena uses four StaticBody2D wall boundaries in the `arena_walls` group and collision layer 8.
 

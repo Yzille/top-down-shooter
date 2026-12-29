@@ -26,6 +26,8 @@ func _run_selected_test() -> void:
 			await _test_repeated_enemy_hit_flash()
 		"player_damage":
 			await _test_player_damage_feedback()
+		"player_death":
+			_test_player_death_stops_run()
 		"impact_cleanup":
 			_test_impact_effect_cleanup()
 		"enemy_death":
@@ -82,6 +84,30 @@ func _test_player_damage_feedback() -> void:
 	)
 	player.queue_free()
 	await get_tree().process_frame
+
+
+func _test_player_death_stops_run() -> void:
+	var main := MAIN_SCENE.instantiate() as Node2D
+	add_child(main)
+	var player := main.get_node("Player") as CharacterBody2D
+	var death_signal_count := [0]
+	player.died.connect(func() -> void: death_signal_count[0] += 1)
+
+	player.take_damage(int(player.get("maximum_health")))
+	player.take_damage(1)
+
+	var status_label := main.get_node("CanvasLayer/StatusLabel") as Label
+	_check(
+		"Player death emits once, shows defeat text, and stops wave processing",
+		death_signal_count[0] == 1
+			and int(player.get("health")) == 0
+			and not player.is_physics_processing()
+			and not main.is_processing()
+			and not bool(main.get("wave_active"))
+			and status_label.visible
+			and status_label.text.contains("CELL DESTROYED")
+	)
+	main.queue_free()
 
 
 func _test_impact_effect_cleanup() -> void:

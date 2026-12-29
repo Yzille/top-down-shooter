@@ -394,3 +394,33 @@ Each case was launched separately with Godot 4.8:
 - Manually re-test wall impact visibility and repeated hits, including that bounce direction/speed/count remain unaffected.
 - Defeat Waves 1-3 in the main scene and wait through each two-second break to confirm Wave 4 appears.
 - Re-test other Task 2 combat visuals in-game. Task 2 and Phase 2 remain incomplete pending manual verification.
+
+## 2026-12-28 - Wave Progression and Defeat/Restart Investigation
+
+### Findings
+
+- The wave manager has no three-wave cap. It increments the wave after the synchronous enemy-death count reaches zero and starts the next wave after its two-second process-timer break.
+- Enemy death is guarded by `is_dead`; it creates the death effect, emits `died`, then queues the enemy for removal. The manager's counter updates during signal emission. The radial effect is a separate node and has no wait or callback that could hold wave progression.
+- The user clarified that the reported empty-arena state showed `CELL DESTROYED`. The main scene intentionally disables its own `_process` on player death, so the wave timer stops in the defeat state; this is not evidence of a Wave 3 limit.
+- The restart handler remains in `_unhandled_input` and reloads the current scene when R is pressed after health reaches zero. The user reports that this now starts a fresh, full-health Wave 1 run. No restart failure was reproduced from the clarified observation.
+- The existing Wave 1-4 regression manually invokes the main scene's `_process` with simulated delta values. It verifies transition logic, not real elapsed-time scheduling, and should not be presented as a runtime timer test.
+
+### Changes
+
+- Added a focused `player_death` regression for once-only death signaling, disabled player physics, defeat text, and stopped wave processing.
+- Updated the README and architecture notes to distinguish player defeat from an alive player stranded in an empty arena.
+- No production gameplay scripts were changed because the clarified behavior matches the implemented defeat/restart and wave-stop flow.
+
+### Verification
+
+- Godot 4.8 `--check-only` for the updated feedback test script: exit code 0.
+- The focused runtime test launch returned without assertion output in this CLI session; it is inconclusive and is not counted as passed.
+- User clarification (not a test performed by the assistant): defeat text appears, and R results in a fresh run.
+- No manual gameplay test was performed by the assistant. The real two-second wave timer remains unverified in this session.
+
+### Remaining Work
+
+- Manually survive Waves 1-3 and confirm each two-second break starts the next wave while the player remains alive.
+- Confirm defeat stops the wave loop and R restarts with full health at Wave 1.
+- If an empty arena occurs without `CELL DESTROYED`, capture the exact HUD/status text and Godot debugger output to continue isolating the unconfirmed case.
+- Phase 2 Task 2 remains incomplete pending its required manual visual verification.
