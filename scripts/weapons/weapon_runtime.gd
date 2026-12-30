@@ -27,6 +27,7 @@ var _fire_cooldown_remaining: float = 0.0
 var _reload_time_remaining: float = 0.0
 var _is_reloading: bool = false
 var _configuration_valid: bool = false
+var _ammunition_initialized: bool = false
 
 
 func _ready() -> void:
@@ -35,9 +36,10 @@ func _ready() -> void:
 		return
 
 	_configuration_valid = true
-	_magazine_ammunition = definition.magazine_capacity
-	_reserve_ammunition = definition.starting_reserve_ammunition
-	ammo_changed.emit(_magazine_ammunition, _reserve_ammunition)
+	if not _ammunition_initialized:
+		_magazine_ammunition = definition.magazine_capacity
+		_reserve_ammunition = definition.starting_reserve_ammunition
+		ammo_changed.emit(_magazine_ammunition, _reserve_ammunition)
 
 
 func _process(delta: float) -> void:
@@ -58,11 +60,15 @@ func request_fire() -> bool:
 		not _configuration_valid
 		or _is_reloading
 		or _fire_cooldown_remaining > 0.0
-		or _magazine_ammunition <= 0
+		or (
+			definition.weapon_category != WeaponDefinition.WeaponCategory.MELEE
+			and _magazine_ammunition <= 0
+		)
 	):
 		return false
 
-	_magazine_ammunition -= 1
+	if definition.weapon_category != WeaponDefinition.WeaponCategory.MELEE:
+		_magazine_ammunition -= 1
 	_fire_cooldown_remaining = definition.fire_interval
 	ammo_changed.emit(_magazine_ammunition, _reserve_ammunition)
 	weapon_fired.emit(definition.projectile_scene, definition.damage)
@@ -73,6 +79,8 @@ func request_reload() -> bool:
 	if (
 		not _configuration_valid
 		or _is_reloading
+		or definition.weapon_category == WeaponDefinition.WeaponCategory.MELEE
+		or definition.ammo_type == WeaponDefinition.AmmoType.NONE
 		or _magazine_ammunition >= definition.magazine_capacity
 		or _reserve_ammunition <= 0
 	):
@@ -108,6 +116,20 @@ func _complete_reload() -> void:
 	reload_completed.emit()
 
 
+func initialize_ammo(magazine_ammunition: int, reserve_ammunition: int) -> void:
+	if definition == null:
+		return
+
+	var maximum_reserve := maxi(definition.maximum_reserve_ammunition, 0)
+	_magazine_ammunition = clampi(magazine_ammunition, 0, definition.magazine_capacity)
+	_reserve_ammunition = clampi(reserve_ammunition, 0, maximum_reserve)
+	_ammunition_initialized = true
+	_is_reloading = false
+	_reload_time_remaining = 0.0
+	_fire_cooldown_remaining = 0.0
+	ammo_changed.emit(_magazine_ammunition, _reserve_ammunition)
+
+
 func _validate_definition() -> bool:
 	if definition == null:
 		push_error("WeaponRuntime requires a WeaponDefinition resource.")
@@ -119,7 +141,10 @@ func _validate_definition() -> bool:
 		or definition.magazine_capacity <= 0
 		or definition.starting_reserve_ammunition < 0
 		or definition.reload_duration <= 0.0
-		or definition.projectile_scene == null
+		or (
+			definition.weapon_category != WeaponDefinition.WeaponCategory.MELEE
+			and definition.projectile_scene == null
+		)
 	):
 		push_error("WeaponRuntime has an invalid WeaponDefinition: " + definition.resource_path)
 		return false

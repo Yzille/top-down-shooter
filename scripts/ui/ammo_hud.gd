@@ -36,9 +36,20 @@ func _refresh_from_runtime() -> void:
 		_weapon_runtime.reserve_ammunition
 	)
 	reload_label.visible = _weapon_runtime.is_reloading
+	if _weapon_runtime.definition != null:
+		if _weapon_runtime.definition.weapon_category == WeaponDefinition.WeaponCategory.MELEE:
+			ammo_label.text = "MELEE"
+			reload_label.visible = false
 
 
 func _on_ammo_changed(magazine_ammunition: int, reserve_ammunition: int) -> void:
+	if (
+		_weapon_runtime != null
+		and _weapon_runtime.definition != null
+		and _weapon_runtime.definition.weapon_category == WeaponDefinition.WeaponCategory.MELEE
+	):
+		ammo_label.text = "MELEE"
+		return
 	ammo_label.text = "%d / %d" % [magazine_ammunition, reserve_ammunition]
 
 

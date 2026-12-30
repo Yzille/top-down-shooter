@@ -20,7 +20,7 @@ The current prototype includes movement, mouse aiming, projectile shooting, enem
 
 **Phase 1: Tactical Combat Foundation**
 
-Phase 1 Tasks 1-3 implement the data-driven single-sidearm runtime, Ammo HUD, and firing/reload edge-case hardening. Automated tests pass; manual gameplay verification for reload edge cases remains pending. Earlier Phase 1 foundation checks and Phase 2 ricochet/combat-feedback work remain documented below; the wider tactical modes are not implemented.
+Phase 1 Tasks 1-4 implement the data-driven weapon runtime, Ammo HUD, reload edge-case hardening, three-slot inventory, pistol/rifle/knife definitions, world pickups, enemy weapons, and guaranteed enemy weapon drops. Automated tests pass; manual gameplay verification remains pending.
 
 ## Current Project Status
 
@@ -29,7 +29,7 @@ Phase 1 Tasks 1-3 implement the data-driven single-sidearm runtime, Ammo HUD, an
 - Documentation is maintained in `README.md`, `AGENTS.md`, and `docs/`.
 - The complete Kenney pack remains outside the repository; only required sprites and its license are included.
 - Player, enemy, and projectile scenes use the repository-local Kenney sprites.
-- The current worktree contains uncommitted weapon edge-case hardening changes.
+- The current worktree contains uncommitted Phase 1 Task 4 weapon inventory and enemy weapon changes.
 
 ## Completed Features
 
@@ -54,11 +54,12 @@ Phase 1 Tasks 1-3 implement the data-driven single-sidearm runtime, Ammo HUD, an
 - Bottom-right Ammo HUD displays magazine/reserve values and reload status from weapon runtime signals
 - Focused Ammo HUD tests cover initial runtime binding, firing updates, empty magazines, reload status/transfer, and fresh-run initialization
 - Phase 1 Task 3 hardens repeated reload requests, firing during reload, cadence across reload, ammunition conservation, and reload cancellation on player death
+- Phase 1 Task 4 adds a three-slot inventory, pistol/rifle/knife resources, independent runtime instances, ammo replacement transfer, world pickups, mobile inventory controls, knife melee, enemy firing/reloading, and guaranteed enemy drops
 
 ## Features Currently Being Implemented
 
-- Sidearm runtime, Ammo HUD, and Task 3 automated edge-case tests are complete.
-- Manual firing/reload edge-case and HUD visual testing is pending.
+- Weapon inventory, pickups, enemy weapons, and knife melee automated tests are complete.
+- Manual mobile switching, pickup, enemy firing/drop, knife, and HUD visual testing is pending.
 
 ## Features Not Yet Implemented
 
@@ -67,7 +68,7 @@ The tactical foundation still needs multiple weapon categories, armor, tactical 
 ## Known Bugs and Limitations
 
 - Godot 4.8 is the official development version.
-- Only one configured sidearm exists; weapon switching is not implemented.
+- Pistol, assault rifle, and knife resources exist. Future weapon categories remain unimplemented.
 - Reload uses the R key while alive; after defeat, the existing main-scene R handler restarts the run.
 - Automated sidearm and Ammo HUD tests passed, but firing, reloading, and the HUD appearance have not been manually verified in the running game.
 - Phase 2 Task 2 has not yet been manually re-tested after the wall-impact readability changes.
@@ -205,6 +206,7 @@ godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --cas
 godot --headless --path . --scene res://tests/combat_feedback_test.tscn -- --case=wave_progression
 godot --headless --path . --scene res://tests/weapon_runtime_test.tscn
 godot --headless --path . --scene res://tests/ammo_hud_test.tscn
+godot --headless --path . --scene res://tests/weapon_inventory_test.tscn
 ```
 
 For manual play, run the main scene and verify the existing controls, ricochet/friendly-fire behavior, combat feedback, and the new sidearm firing/reload loop.
@@ -262,14 +264,14 @@ Tasks 1-3, the single-sidearm runtime, Ammo HUD, and reload/firing edge-case har
 ## CONTINUATION GUIDE FOR THE NEXT AI SESSION
 
 - **Current development phase:** Phase 1 - Tactical Combat Foundation
-- **Last completed milestone:** Phase 1 Task 3 reload/firing edge-case hardening implemented; automated regressions pass
-- **Current working state:** Weapon runtime rejects fire during reload, prevents repeated completion, and cancels active reload on player death. HUD reflects cancellation. Manual Task 3 gameplay verification is pending.
-- **Files modified for this task:** `scripts/weapons/weapon_runtime.gd`, `scripts/player/player.gd`, `scripts/ui/ammo_hud.gd`, `tests/weapon_runtime_test.gd`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_LOG.md`
-- **Known errors:** No known parser, resource, or automated regression failures. Manual gameplay verification remains necessary; weapon switching is not implemented.
-- **Features that have been verified:** Expanded weapon runtime suite 18/18, Ammo HUD suite 5/5, projectile regressions 13/13, combat-feedback regressions 6/6, and headless main-scene startup for 300 iterations passed.
+- **Last completed milestone:** Phase 1 Task 4 weapon switching and inventory foundation implemented; automated inventory and regression tests pass
+- **Current working state:** Exactly three inventory slots contain independent weapon runtimes. Pistol is secondary, rifle can fill primary, and knife fills melee. Pickups replace slots and enemy drops spawn guaranteed weapon pickups.
+- **Files modified for this task:** Weapon definition/runtime/inventory/pickup scripts, player and enemy scripts/scenes, main scene/HUD, rifle/knife resources, project input actions, inventory test files, README, architecture, and development log.
+- **Known errors:** No known parser, resource, or automated regression failures. Manual mobile and gameplay verification remains pending.
+- **Features that have been verified:** Inventory suite 10/10, expanded weapon runtime 18/18, Ammo HUD 5/5, projectile regressions 13/13, combat-feedback regressions 6/6, and headless main-scene startup for 300 frames passed.
 - **Required assets:** `survivor1_gun.png`, `zoimbie1_gun.png`, `weapon_gun.png`, and `KENNEY_LICENSE.txt`
 - **Asset state:** Runtime assets are repository-local; the original complete pack remains outside the repository
-- **Features that have not been verified:** Manual Task 3 firing/reload edge cases, HUD appearance, and previously pending combat-feedback visual checks
-- **Immediate next task:** Perform the Task 3 manual gameplay checklist; do not proceed to the next development task until accepted
-- **Required manual editor operations:** Open `project.godot` and run `res://scenes/main/main.tscn`. Hold fire during reload; press reload repeatedly during an active reload; empty all ammo and try reloading; fire immediately after reload; die during reload and press R; inspect the HUD and confirm no ammo becomes negative or unexpectedly increases.
+- **Features that have not been verified:** Manual weapon switching/pickups, knife attacks, enemy shooting/reloading/drops, HUD touch behavior, and previously pending combat-feedback visual checks
+- **Immediate next task:** Perform the Task 4 manual gameplay checklist; do not proceed to the next development task until accepted
+- **Required manual editor operations:** Open `project.godot` and run `res://scenes/main/main.tscn`. Switch with the 1/2/3 keys or HUD buttons, collect enemy drops with E or the pickup button, test pistol semi-auto/rifle automatic/knife holding, verify ammo preservation and reload cancellation, and die/restart.
 - **Instructions for continuing:** Preserve current movement, aiming, projectile, ricochet, health, enemy, and feedback behavior. Do not add weapon switching, armor, game modes, or networking in this task.

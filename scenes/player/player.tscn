@@ -4,9 +4,13 @@
 [ext_resource type="Texture2D" path="res://assets/characters/survivor1_gun.png" id="2"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon_runtime.gd" id="3"]
 [ext_resource type="Resource" path="res://resources/weapons/sidearm.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_inventory.gd" id="5"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 18.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup_detector"]
+radius = 72.0
 
 [node name="Player" type="CharacterBody2D" groups=["players"]]
 collision_layer = 1
@@ -25,3 +29,13 @@ shape = SubResource("CircleShape2D_player")
 [node name="WeaponRuntime" type="Node" parent="."]
 script = ExtResource("3")
 definition = ExtResource("4")
+
+[node name="WeaponInventory" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="PickupDetector" type="Area2D" parent="."]
+collision_layer = 1
+collision_mask = 32
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupDetector"]
+shape = SubResource("CircleShape2D_pickup_detector")

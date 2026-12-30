@@ -1,5 +1,60 @@
 # Development Log
 
+## 2026-12-29 - Phase 1 Task 4: Weapon Switching and Inventory Foundation
+
+### Implemented
+
+- Added pistol, assault-rifle, and knife WeaponDefinition resources.
+- Extended WeaponDefinition with category, ammunition type, firing mode, icon, weapon range, projectile speed, and melee configuration.
+- Added WeaponInventory with exactly three primary/secondary/melee slots, independent runtime instances, slot replacement, compatible reserve transfer, and reload cancellation on switch.
+- Added persistent weapon-slot HUD buttons and a shared pickup interaction button.
+- Added world WeaponPickup scenes and player proximity collection.
+- Added knife melee handling with aim-relative arc/range and wall ray blocking.
+- Added enemy-assigned pistol/rifle runtimes, pistol semi-auto/rifle automatic AI firing, reload decisions, independent ammo, and guaranteed weapon drops.
+- Preserved existing projectile ricochet, friendly fire, combat feedback, health/death, and restart behavior.
+
+### Files Created
+
+- `resources/weapons/assault_rifle.tres`
+- `resources/weapons/knife.tres`
+- `scripts/weapons/weapon_inventory.gd`
+- `scripts/weapons/weapon_pickup.gd`
+- `scenes/weapons/weapon_pickup.tscn`
+- `scripts/ui/weapon_inventory_hud.gd`
+- `scenes/ui/weapon_inventory_hud.tscn`
+- `tests/weapon_inventory_test.gd`
+- `tests/weapon_inventory_test.tscn`
+- `tests/melee_target.gd`
+
+### Files Modified
+
+- `scripts/weapons/weapon_definition.gd`
+- `scripts/weapons/weapon_runtime.gd`
+- `resources/weapons/sidearm.tres`
+- `scripts/player/player.gd`
+- `scenes/player/player.tscn`
+- `scripts/enemies/enemy.gd`
+- `scripts/main/main.gd`
+- `scenes/main/main.tscn`
+- `scripts/ui/ammo_hud.gd`
+- `project.godot`
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DEVELOPMENT_LOG.md`
+
+### Automated Verification
+
+- Godot 4.8 headless import/parser: exited 0.
+- Weapon inventory suite: **10/10 passed**.
+- Weapon runtime suite: **18/18 passed**.
+- Ammo HUD suite: **5/5 passed**.
+- Projectile regressions: **13/13 passed**.
+- Combat-feedback regressions: **6/6 passed**.
+- Main scene startup: exited 0 after 300 frames.
+- `git diff --check`: passed.
+
+Manual switching, pickup interaction, enemy weapon behavior, knife gameplay feel, and mobile touch controls remain unverified.
+
 ## 2026-12-29 - Phase 1 Task 3: Weapon Reload and Firing Edge-Case Hardening
 
 ### Investigation and Confirmed Issue

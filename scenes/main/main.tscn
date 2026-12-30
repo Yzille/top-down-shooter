@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ammo_hud.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/weapon_inventory_hud.tscn" id="5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
 size = Vector2(1280, 16)
@@ -59,6 +60,8 @@ shape = SubResource("RectangleShape2D_side")
 
 [node name="AmmoHUD" parent="CanvasLayer" unique_id=402320975 instance=ExtResource("4")]
 anchors_preset = 3
+
+[node name="WeaponInventoryHUD" parent="CanvasLayer" unique_id=552539283 instance=ExtResource("5")]
 
 [node name="HUD" type="VBoxContainer" parent="CanvasLayer" unique_id=1739028840]
 offset_left = 20.0

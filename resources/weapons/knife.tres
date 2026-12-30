@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+weapon_name = "Knife"
+weapon_category = 2
+ammo_type = 0
+firing_mode = 2
+weapon_icon = null
+damage = 35
+fire_interval = 0.6
+magazine_capacity = 1
+starting_reserve_ammunition = 0
+maximum_reserve_ammunition = 0
+reload_duration = 1.0
+projectile_scene = null
+weapon_range = 80.0
+melee_range = 80.0
+melee_arc_degrees = 90.0

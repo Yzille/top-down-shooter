@@ -1,14 +1,10 @@
-[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3 uid="uid://bpgr6m0pu2k88"]
 
-[ext_resource type="Script" path="res://scripts/weapons/weapon_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://co0yf3ro5r4jk" path="res://scripts/weapons/weapon_definition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/projectile.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://bdtaq1tv25c2b" path="res://assets/projectiles/weapon_gun.png" id="3"]
 
 [resource]
 script = ExtResource("1")
-weapon_name = "Sidearm"
-damage = 25
-fire_interval = 0.25
-magazine_capacity = 12
-starting_reserve_ammunition = 48
-reload_duration = 1.5
+weapon_icon = ExtResource("3")
 projectile_scene = ExtResource("2")
